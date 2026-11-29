@@ -8,45 +8,57 @@ $rows = (new OutboundRequest())->all();
 
 page_start("Outbound Requests");
 ?>
-<table border="1" cellpadding="6">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>User</th>
-            <th>Program</th>
-            <th>Academic year</th>
-            <th>Semester</th>
-            <th>Letter type</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php if ($rows === []): ?>
-            <tr><td colspan="8">No outbound requests.</td></tr>
-        <?php endif; ?>
-        <?php foreach ($rows as $row): ?>
-            <tr>
-                <td><?= e($row["outbound_request_id"]) ?></td>
-                <td><?= e($row["full_name"]) ?></td>
-                <td><?= e($row["program_name"]) ?></td>
-                <td><?= e($row["academic_year"]) ?></td>
-                <td><?= e($row["semester"]) ?></td>
-                <td><?= e($row["letter_type"]) ?></td>
-                <td><?= e($row["status"]) ?></td>
-                <td>
-                    <a href="<?= e(
-                        BASE_URL .
-                            "/outbound/details?id=" .
-                            urlencode($row["outbound_request_id"]),
-                    ) ?>">Details</a>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+<div class="between pdln-header">
+    <div class="title-container">
+        <h2 class="title">Outbound Activity</h2>
+        <p class="subtitle">Manage outgoing student and lecturer applications.</p>
+    </div>
+    <button type="button" class="btn-create" onclick="location.href='<?= e(
+        BASE_URL . "/outbound/create",
+    ) ?>'">Create Outbound</button>
+</div>
 
-<p><a href="<?= e(
-    BASE_URL . "/outbound/create",
-) ?>">Create outbound request</a></p>
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Program</th>
+                <th>Academic Year</th>
+                <th>Semester</th>
+                <th>Letter Type</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if ($rows === []): ?>
+                <tr><td colspan="8">No outbound requests.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($rows as $row): ?>
+                <tr>
+                    <td>#<?= e(
+                        substr($row["outbound_request_id"], 0, 6),
+                    ) ?></td>
+                    <td><?= e($row["full_name"]) ?></td>
+                    <td><?= e($row["program_name"]) ?></td>
+                    <td><?= e($row["academic_year"]) ?></td>
+                    <td><?= e($row["semester"]) ?></td>
+                    <td><?= e(
+                        ucfirst(str_replace("_", " ", $row["letter_type"])),
+                    ) ?></td>
+                    <td><?= status_badge($row["status"]) ?></td>
+                    <td>
+                        <button type="button" class="gray" onclick="location.href='<?= e(
+                            BASE_URL .
+                                "/outbound/details?id=" .
+                                urlencode($row["outbound_request_id"]),
+                        ) ?>'">Details</button>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
 <?php page_end(); ?>

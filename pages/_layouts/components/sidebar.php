@@ -45,15 +45,6 @@
             </svg>
             <span>Outbound</span>
         </a>
-        <a href="<?= e(BASE_URL . "/paspor-dinas") ?>" class="<?= $link(
-    "paspor-dinas",
-) ?>">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
-                <path d="m9 9.5 2 2 4-4"></path>
-            </svg>
-            <span>Paspor Dinas</span>
-        </a>
         <a href="<?= e(BASE_URL . "/tickets") ?>" class="<?= $link(
     "tickets",
 ) ?>">
@@ -79,6 +70,17 @@
             </svg>
             <span>Inbound Programs</span>
         </a>
+        <a href="<?= e(BASE_URL . "/outbound-programs") ?>" class="<?= $link(
+    "outbound-programs",
+) ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                <path d="M13 5v2"></path>
+                <path d="M13 17v2"></path>
+                <path d="M13 11v2"></path>
+            </svg>
+            <span>Outbound Programs</span>
+        </a>
         <a href="<?= e(BASE_URL . "/departments") ?>" class="<?= $link(
     "departments",
 ) ?>">
@@ -103,17 +105,6 @@
             </svg>
             <span>Study Programs</span>
         </a>
-        <a href="<?= e(BASE_URL . "/outbound-programs") ?>" class="<?= $link(
-    "outbound-programs",
-) ?>">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
-                <path d="M13 5v2"></path>
-                <path d="M13 17v2"></path>
-                <path d="M13 11v2"></path>
-            </svg>
-            <span>Outbound Programs</span>
-        </a>
         <a href="<?= e(BASE_URL . "/faqs") ?>" class="<?= $link("faqs") ?>">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
@@ -121,6 +112,35 @@
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
             <span>FAQ</span>
+        </a>
+        <a href="<?= e(BASE_URL . "/document-types") ?>" class="<?= $link(
+    "document-types",
+) ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6"></path>
+                <path d="M8 13h8"></path>
+                <path d="M8 17h8"></path>
+            </svg>
+            <span>Document Types</span>
+        </a>
+        <a href="<?= e(BASE_URL . "/users") ?>" class="<?= $link("users") ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Users</span>
+        </a>
+        <a href="<?= e(BASE_URL . "/user-legal") ?>" class="<?= $link(
+    "user-legal",
+) ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
+                <path d="m9 9.5 2 2 4-4"></path>
+            </svg>
+            <span>User Legal</span>
         </a>
     </div>
 </aside>

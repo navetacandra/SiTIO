@@ -100,18 +100,47 @@ function save_pdf_upload(
 
 function page_start(string $title): void
 {
-    echo "<!doctype html>\n";
-    echo "<html lang=\"id\">\n";
-    echo "<head><meta charset=\"utf-8\"><title>" .
-        e($title) .
-        "</title></head>\n";
-    echo "<body>\n";
-    echo "<h1>" . e($title) . "</h1>\n";
+    if (!isset($GLOBALS["active"]) || $GLOBALS["active"] === "") {
+        $path = (string) parse_url($_SERVER["REQUEST_URI"] ?? "", PHP_URL_PATH);
+        if (str_starts_with($path, BASE_URL)) {
+            $path = substr($path, strlen(BASE_URL));
+        }
+        $segment = explode("/", trim($path, "/"))[0] ?? "";
+        $GLOBALS["active"] = $segment;
+    }
+
+    $active = (string) ($GLOBALS["active"] ?? "");
+    require __DIR__ . "/_layouts/header.php";
 }
 
 function page_end(): void
 {
-    echo "</body>\n</html>\n";
+    require __DIR__ . "/_layouts/footer.php";
+}
+
+function status_badge(string $status): string
+{
+    $class = in_array($status, ["approved", "done"], true)
+        ? "approved"
+        : (in_array($status, ["pending", "verification"], true)
+            ? $status
+            : "rejected");
+
+    return '<div class="badge ' .
+        e($class) .
+        '">' .
+        e(ucfirst($status)) .
+        "</div>";
+}
+
+function date_display(?string $value): string
+{
+    if ($value === null || $value === "") {
+        return "-";
+    }
+
+    $time = strtotime($value);
+    return $time === false ? e($value) : date("d M Y", $time);
 }
 
 function require_post(): void

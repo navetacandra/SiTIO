@@ -12,8 +12,7 @@ if ($id === "") {
     fail_page("User ID is required.", BASE_URL . "/users");
 }
 
-$user = new User();
-$row = $user->find($id);
+$row = (new User())->find($id);
 
 if ($row === false) {
     http_response_code(404);
@@ -24,13 +23,11 @@ $departments = [];
 $studyPrograms = [];
 
 if ($row["role"] === "dosen" || $row["role"] === "mahasiswa") {
-    $department = new Department();
-    $departments = $department->all();
+    $departments = (new Department())->all();
 }
 
 if ($row["role"] === "mahasiswa") {
-    $studyProgram = new StudyProgram();
-    $studyPrograms = $studyProgram->all();
+    $studyPrograms = (new StudyProgram())->all();
 }
 
 $selectedDepartment =
@@ -44,121 +41,128 @@ $isActiveChecked =
 
 page_start("Edit User");
 ?>
-<form method="post" action="<?= BASE_URL ?>/users/edit">
+<div class="title-container">
+    <h2 class="title">Edit User</h2>
+    <p class="subtitle"><?= e(ucfirst($row["role"])) ?></p>
+</div>
+<form method="post" action="<?= e(BASE_URL . "/users/edit") ?>">
     <input type="hidden" name="id" value="<?= e($id) ?>">
-    <p>
-        <label>Role</label><br>
-        <input type="text" value="<?= e($row["role"]) ?>" readonly>
-    </p>
-    <p>
-        <label for="full_name">Full name</label><br>
-        <input id="full_name" name="full_name" type="text" value="<?= old(
-            "full_name",
-            $row["full_name"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="email">Email</label><br>
-        <input id="email" name="email" type="email" value="<?= old(
-            "email",
-            $row["email"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="phone">Phone</label><br>
-        <input id="phone" name="phone" type="text" value="<?= old(
-            "phone",
-            $row["phone"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="address">Address</label><br>
-        <textarea id="address" name="address" rows="4" cols="60" required><?= old(
-            "address",
-            $row["address"],
-        ) ?></textarea>
-    </p>
-    <p>
-        <label for="birth_date">Birth date</label><br>
-        <input id="birth_date" name="birth_date" type="date" value="<?= old(
-            "birth_date",
-            $row["birth_date"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="birth_location">Birth location</label><br>
-        <input id="birth_location" name="birth_location" type="text" value="<?= old(
-            "birth_location",
-            $row["birth_location"],
-        ) ?>" required>
-    </p>
-
-    <?php if ($row["role"] === "struktural"): ?>
-        <p>
-            <label for="position">Position</label><br>
-            <input id="position" name="position" type="text" value="<?= old(
-                "position",
-                $row["position"],
-            ) ?>" required>
-        </p>
-    <?php endif; ?>
-
-    <?php if ($row["role"] === "dosen" || $row["role"] === "mahasiswa"): ?>
-        <p>
-            <label for="department_id">Department</label><br>
-            <select id="department_id" name="department_id" required>
-                <?php foreach ($departments as $departmentRow): ?>
-                    <option value="<?= e(
-                        $departmentRow["department_id"],
-                    ) ?>"<?= $departmentRow["department_id"] ===
+    <div class="card">
+        <div class="form-input">
+            <label for="full_name">Full Name<small class="required-mark">*</small></label>
+            <div class="input-group"><input id="full_name" name="full_name" type="text" value="<?= old(
+                "full_name",
+                $row["full_name"],
+            ) ?>" required></div>
+        </div>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="email">Email<small class="required-mark">*</small></label>
+                <div class="input-group"><input id="email" name="email" type="email" value="<?= old(
+                    "email",
+                    $row["email"],
+                ) ?>" required></div>
+            </div>
+            <div class="form-input">
+                <label for="phone">Phone<small class="required-mark">*</small></label>
+                <div class="input-group"><input id="phone" name="phone" type="text" value="<?= old(
+                    "phone",
+                    $row["phone"],
+                ) ?>" required></div>
+            </div>
+        </div>
+        <div class="form-input">
+            <label for="address">Address<small class="required-mark">*</small></label>
+            <div class="input-group"><textarea id="address" name="address" required><?= old(
+                "address",
+                $row["address"],
+            ) ?></textarea></div>
+        </div>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="birth_date">Birth Date<small class="required-mark">*</small></label>
+                <div class="input-group"><input id="birth_date" name="birth_date" type="date" value="<?= old(
+                    "birth_date",
+                    $row["birth_date"],
+                ) ?>" required></div>
+            </div>
+            <div class="form-input">
+                <label for="birth_location">Birth Location<small class="required-mark">*</small></label>
+                <div class="input-group"><input id="birth_location" name="birth_location" type="text" value="<?= old(
+                    "birth_location",
+                    $row["birth_location"],
+                ) ?>" required></div>
+            </div>
+        </div>
+        <?php if ($row["role"] === "struktural"): ?>
+            <div class="form-input">
+                <label for="position">Position<small class="required-mark">*</small></label>
+                <div class="input-group"><input id="position" name="position" type="text" value="<?= old(
+                    "position",
+                    $row["position"],
+                ) ?>" required></div>
+            </div>
+        <?php endif; ?>
+        <?php if ($row["role"] === "dosen" || $row["role"] === "mahasiswa"): ?>
+            <div class="form-input">
+                <label for="department_id">Department<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <select id="department_id" name="department_id" required>
+                        <?php foreach ($departments as $departmentRow): ?>
+                            <option value="<?= e(
+                                $departmentRow["department_id"],
+                            ) ?>"<?= $departmentRow["department_id"] ===
 $selectedDepartment
     ? " selected"
     : "" ?>><?= e($departmentRow["department_name"]) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </p>
-    <?php endif; ?>
-
-    <?php if ($row["role"] === "mahasiswa"): ?>
-        <p>
-            <label for="study_program_id">Study program</label><br>
-            <select id="study_program_id" name="study_program_id" required>
-                <?php foreach ($studyPrograms as $programRow): ?>
-                    <option value="<?= e(
-                        $programRow["study_program_id"],
-                    ) ?>"<?= $programRow["study_program_id"] ===
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+        <?php endif; ?>
+        <?php if ($row["role"] === "mahasiswa"): ?>
+            <div class="form-input">
+                <label for="study_program_id">Study Program<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <select id="study_program_id" name="study_program_id" required>
+                        <?php foreach ($studyPrograms as $programRow): ?>
+                            <option value="<?= e(
+                                $programRow["study_program_id"],
+                            ) ?>"<?= $programRow["study_program_id"] ===
 $selectedStudyProgram
     ? " selected"
     : "" ?>><?= e(
     $programRow["department_name"] . " - " . $programRow["study_program_name"],
 ) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </p>
-        <p>
-            <label for="admission_date">Admission date</label><br>
-            <input id="admission_date" name="admission_date" type="date" value="<?= old(
-                "admission_date",
-                $row["admission_date"],
-            ) ?>" required>
-        </p>
-    <?php endif; ?>
-
-    <p>
-        <label for="is_active">
-            <input id="is_active" name="is_active" type="checkbox" value="1"<?= $isActiveChecked
-                ? " checked"
-                : "" ?>>
-            Active
-        </label>
-    </p>
-    <p>
-        <label for="password">New password</label><br>
-        <input id="password" name="password" type="password">
-        <small>Leave empty to keep the current password.</small>
-    </p>
-    <button type="submit">Update</button>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+            <div class="form-input">
+                <label for="admission_date">Admission Date<small class="required-mark">*</small></label>
+                <div class="input-group"><input id="admission_date" name="admission_date" type="date" value="<?= old(
+                    "admission_date",
+                    $row["admission_date"],
+                ) ?>" required></div>
+            </div>
+        <?php endif; ?>
+        <div class="form-input">
+            <label for="is_active">
+                <input id="is_active" name="is_active" type="checkbox" value="1"<?= $isActiveChecked
+                    ? " checked"
+                    : "" ?>>
+                Active
+            </label>
+        </div>
+        <div class="form-input">
+            <label for="password">New Password</label>
+            <div class="input-group"><input id="password" name="password" type="password"></div>
+            <small class="input-hint">Leave empty to keep the current password.</small>
+        </div>
+    </div>
+    <div class="input-box3">
+        <button type="submit" class="btn-submit">Update</button>
+        <a href="<?= e(BASE_URL . "/users") ?>" class="back">Cancel</a>
+    </div>
 </form>
-
-<p><a href="<?= BASE_URL ?>/users">Back</a></p>
 <?php page_end(); ?>

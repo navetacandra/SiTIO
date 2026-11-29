@@ -25,6 +25,9 @@ $routes = [
         "GET" => BASE_URL . "/pages/user/login_get.php",
         "POST" => BASE_URL . "/pages/user/login_post.php",
     ],
+    "/dashboard" => [
+        "GET" => BASE_URL . "/pages/dashboard/dashboard_get.php",
+    ],
     "/logout" => [
         "POST" => BASE_URL . "/pages/user/logout_post.php",
     ],

@@ -4,46 +4,49 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/UserLegal.php";
 
-$userLegal = new UserLegal();
-$rows = $userLegal->all();
+$rows = (new UserLegal())->all();
 
 page_start("User Legal");
 ?>
-<table border="1" cellpadding="6">
-    <thead>
-        <tr>
-            <th>User ID</th>
-            <th>NIK</th>
-            <th>NIM</th>
-            <th>NIP</th>
-            <th>Passport Number</th>
-            <th>KTP</th>
-            <th>Passport</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php if ($rows === []): ?>
+<div class="between pdln-header">
+    <div class="title-container">
+        <h2 class="title">User Legal</h2>
+        <p class="subtitle">Complete legal data required for PDLN participants.</p>
+    </div>
+</div>
+<div class="table-container">
+    <table>
+        <thead>
             <tr>
-                <td colspan="8">No user legal data.</td>
+                <th>User ID</th>
+                <th>NIK</th>
+                <th>NIM</th>
+                <th>NIP</th>
+                <th>Passport Number</th>
+                <th>Action</th>
             </tr>
-        <?php endif; ?>
-        <?php foreach ($rows as $row): ?>
-            <tr>
-                <td><?= e($row["user_id"]) ?></td>
-                <td><?= e((string) $row["nik"]) ?></td>
-                <td><?= e((string) $row["nim"]) ?></td>
-                <td><?= e((string) $row["nip"]) ?></td>
-                <td><?= e((string) $row["paspor_num"]) ?></td>
-                <td><?= e((string) $row["ktp"]) ?></td>
-                <td><?= e((string) $row["paspor"]) ?></td>
-                <td>
-                    <a href="<?= BASE_URL ?>/user-legal/edit?user_id=<?= e(
-    urlencode($row["user_id"]),
-) ?>">Edit</a>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            <?php if ($rows === []): ?>
+                <tr><td colspan="6">No user legal data.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($rows as $row): ?>
+                <tr>
+                    <td>#<?= e(substr($row["user_id"], 0, 6)) ?></td>
+                    <td><?= e($row["nik"] ?? "-") ?></td>
+                    <td><?= e($row["nim"] ?? "-") ?></td>
+                    <td><?= e($row["nip"] ?? "-") ?></td>
+                    <td><?= e($row["paspor_num"] ?? "-") ?></td>
+                    <td>
+                        <button type="button" class="yellow" onclick="location.href='<?= e(
+                            BASE_URL .
+                                "/user-legal/edit?user_id=" .
+                                urlencode($row["user_id"]),
+                        ) ?>'">Edit</button>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
 <?php page_end(); ?>

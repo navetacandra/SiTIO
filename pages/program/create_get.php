@@ -17,56 +17,82 @@ $selectedStudyProgram = (string) ($_POST["study_program_id"] ?? "");
 
 page_start("Create " . ucfirst($programType) . " Program");
 ?>
+<div class="title-container">
+    <h2 class="title">Create <?= e(ucfirst($programType)) ?> Program</h2>
+    <p class="subtitle">A new program is available immediately.</p>
+</div>
 <form method="post" action="<?= e(BASE_URL . $prefix . "/create") ?>">
-    <p>
-        <label for="name">Name</label><br>
-        <input id="name" name="name" type="text" value="<?= old(
-            "name",
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="study_program_id">Study program</label><br>
-        <select id="study_program_id" name="study_program_id">
-            <option value="">-</option>
-            <?php foreach ($studyPrograms as $row): ?>
-                <option value="<?= e($row["study_program_id"]) ?>"<?= $row[
-    "study_program_id"
-] === $selectedStudyProgram
+    <div class="card">
+        <div class="form-input">
+            <label for="name">Name<small class="required-mark">*</small></label>
+            <div class="input-group">
+                <input id="name" name="name" type="text" placeholder="Name of the program" value="<?= old(
+                    "name",
+                ) ?>" required>
+            </div>
+        </div>
+        <div class="form-input">
+            <label for="study_program_id">Study Program</label>
+            <div class="input-group">
+                <select id="study_program_id" name="study_program_id">
+                    <option value="">-</option>
+                    <?php foreach ($studyPrograms as $row): ?>
+                        <option value="<?= e(
+                            $row["study_program_id"],
+                        ) ?>"<?= $row["study_program_id"] ===
+$selectedStudyProgram
     ? " selected"
     : "" ?>><?= e(
     $row["department_name"] . " - " . $row["study_program_name"],
 ) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </p>
-    <?php if ($isOutbound): ?>
-        <p>
-            <label for="dest_country">Destination country</label><br>
-            <input id="dest_country" name="dest_country" type="text" value="<?= old(
-                "dest_country",
-            ) ?>" required>
-        </p>
-        <p>
-            <label for="dest_institution">Destination institution</label><br>
-            <input id="dest_institution" name="dest_institution" type="text" value="<?= old(
-                "dest_institution",
-            ) ?>" required>
-        </p>
-    <?php endif; ?>
-    <p>
-        <label for="start_at">Start</label><br>
-        <input id="start_at" name="start_at" type="datetime-local" value="<?= old(
-            "start_at",
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="end_at">End</label><br>
-        <input id="end_at" name="end_at" type="datetime-local" value="<?= old(
-            "end_at",
-        ) ?>" required>
-    </p>
-    <button type="submit">Save</button>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+        <?php if ($isOutbound): ?>
+            <div class="input-cols">
+                <div class="form-input">
+                    <label for="dest_country">Destination Country<small class="required-mark">*</small></label>
+                    <div class="input-group">
+                        <input id="dest_country" name="dest_country" type="text" value="<?= old(
+                            "dest_country",
+                        ) ?>" required>
+                    </div>
+                </div>
+                <div class="form-input">
+                    <label for="dest_institution">Destination Institution<small class="required-mark">*</small></label>
+                    <div class="input-group">
+                        <input id="dest_institution" name="dest_institution" type="text" value="<?= old(
+                            "dest_institution",
+                        ) ?>" required>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="start_at">Start<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <input id="start_at" name="start_at" type="datetime-local" value="<?= old(
+                        "start_at",
+                    ) ?>" required>
+                </div>
+            </div>
+            <div class="form-input">
+                <label for="end_at">End<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <input id="end_at" name="end_at" type="datetime-local" value="<?= old(
+                        "end_at",
+                    ) ?>" required>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="input-box3">
+        <button type="submit" class="btn-submit">Create <?= e(
+            ucfirst($programType),
+        ) ?> Program</button>
+        <a href="<?= e(BASE_URL . $prefix) ?>" class="back">Cancel</a>
+    </div>
 </form>
-
-<p><a href="<?= e(BASE_URL . $prefix) ?>">Back</a></p>
 <?php page_end(); ?>

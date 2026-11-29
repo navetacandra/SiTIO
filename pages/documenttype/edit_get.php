@@ -10,8 +10,7 @@ if ($id === "") {
     fail_page("Document type ID is required.", BASE_URL . "/document-types");
 }
 
-$documentType = new DocumentType();
-$row = $documentType->find($id);
+$row = (new DocumentType())->find($id);
 
 if ($row === false) {
     http_response_code(404);
@@ -25,31 +24,41 @@ $isRequiredChecked =
 
 page_start("Edit Document Type");
 ?>
-<form method="post" action="<?= BASE_URL ?>/document-types/edit">
+<div class="title-container">
+    <h2 class="title">Edit Document Type</h2>
+</div>
+<form method="post" action="<?= e(BASE_URL . "/document-types/edit") ?>">
     <input type="hidden" name="id" value="<?= e($id) ?>">
-    <p>
-        <label for="name">Name</label><br>
-        <input id="name" name="name" type="text" value="<?= old(
-            "name",
-            $row["document_type_name"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label>Code</label><br>
-        <input type="text" value="<?= e(
-            $row["document_type_code"],
-        ) ?>" readonly>
-    </p>
-    <p>
-        <label for="is_required">
-            <input id="is_required" name="is_required" type="checkbox" value="1"<?= $isRequiredChecked
-                ? " checked"
-                : "" ?>>
-            Required
-        </label>
-    </p>
-    <button type="submit">Update</button>
+    <div class="card">
+        <div class="form-input">
+            <label for="name">Name<small class="required-mark">*</small></label>
+            <div class="input-group">
+                <input id="name" name="name" type="text" value="<?= old(
+                    "name",
+                    $row["document_type_name"],
+                ) ?>" required>
+            </div>
+        </div>
+        <div class="form-input">
+            <label>Code</label>
+            <div class="input-group">
+                <input type="text" value="<?= e(
+                    $row["document_type_code"],
+                ) ?>" readonly>
+            </div>
+        </div>
+        <div class="form-input">
+            <label for="is_required">
+                <input id="is_required" name="is_required" type="checkbox" value="1"<?= $isRequiredChecked
+                    ? " checked"
+                    : "" ?>>
+                Required
+            </label>
+        </div>
+    </div>
+    <div class="input-box3">
+        <button type="submit" class="btn-submit">Update</button>
+        <a href="<?= e(BASE_URL . "/document-types") ?>" class="back">Cancel</a>
+    </div>
 </form>
-
-<p><a href="<?= BASE_URL ?>/document-types">Back</a></p>
 <?php page_end(); ?>

@@ -54,7 +54,7 @@ final class PDLN
                     p.dest_country, p.dest_city, p.dest_institution,
                     p.start_date, p.end_date, p.follow_up_plan, p.status,
                     p.sp_setneg, p.created_by, p.need_paspor_dinas,
-                    u.full_name AS creator_name
+                    u.full_name AS creator_name, u.role AS creator_role
                 FROM pdln p
                 JOIN users u ON u.user_id = p.created_by
                 WHERE p.deleted_at IS NULL
@@ -70,7 +70,7 @@ final class PDLN
                 p.dest_country, p.dest_city, p.dest_institution,
                 p.start_date, p.end_date, p.follow_up_plan, p.status,
                 p.sp_setneg, p.created_by, p.need_paspor_dinas,
-                u.full_name AS creator_name
+                u.full_name AS creator_name, u.role AS creator_role
             FROM pdln p
             JOIN users u ON u.user_id = p.created_by
             WHERE p.pdln_id = ? AND p.deleted_at IS NULL",

@@ -6,23 +6,31 @@ $isRequiredChecked = isset($_POST["is_required"]);
 
 page_start("Create Document Type");
 ?>
-<form method="post" action="<?= BASE_URL ?>/document-types/create">
-    <p>
-        <label for="name">Name</label><br>
-        <input id="name" name="name" type="text" value="<?= old(
-            "name",
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="is_required">
-            <input id="is_required" name="is_required" type="checkbox" value="1"<?= $isRequiredChecked
-                ? " checked"
-                : "" ?>>
-            Required
-        </label>
-    </p>
-    <button type="submit">Save</button>
+<div class="title-container">
+    <h2 class="title">Create Document Type</h2>
+</div>
+<form method="post" action="<?= e(BASE_URL . "/document-types/create") ?>">
+    <div class="card">
+        <div class="form-input">
+            <label for="name">Name<small class="required-mark">*</small></label>
+            <div class="input-group">
+                <input id="name" name="name" type="text" placeholder="Name of the document" value="<?= old(
+                    "name",
+                ) ?>" required>
+            </div>
+        </div>
+        <div class="form-input">
+            <label for="is_required">
+                <input id="is_required" name="is_required" type="checkbox" value="1"<?= $isRequiredChecked
+                    ? " checked"
+                    : "" ?>>
+                Required
+            </label>
+        </div>
+    </div>
+    <div class="input-box3">
+        <button type="submit" class="btn-submit">Create Document Type</button>
+        <a href="<?= e(BASE_URL . "/document-types") ?>" class="back">Cancel</a>
+    </div>
 </form>
-
-<p><a href="<?= BASE_URL ?>/document-types">Back</a></p>
 <?php page_end(); ?>

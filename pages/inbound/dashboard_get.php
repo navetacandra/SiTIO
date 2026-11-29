@@ -8,43 +8,49 @@ $rows = (new InboundRequest())->all();
 
 page_start("Inbound Requests");
 ?>
-<table border="1" cellpadding="6">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Program</th>
-            <th>Letter type</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php if ($rows === []): ?>
-            <tr><td colspan="7">No inbound requests.</td></tr>
-        <?php endif; ?>
-        <?php foreach ($rows as $row): ?>
-            <tr>
-                <td><?= e($row["inbound_request_id"]) ?></td>
-                <td><?= e($row["name"]) ?></td>
-                <td><?= e($row["email"]) ?></td>
-                <td><?= e($row["program_name"]) ?></td>
-                <td><?= e($row["letter_type"]) ?></td>
-                <td><?= e($row["status"]) ?></td>
-                <td>
-                    <a href="<?= e(
-                        BASE_URL .
-                            "/inbound/details?id=" .
-                            urlencode($row["inbound_request_id"]),
-                    ) ?>">Details</a>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+<div class="between pdln-header">
+    <div class="title-container">
+        <h2 class="title">Inbound Activity</h2>
+        <p class="subtitle">Manage incoming guest and program applications.</p>
+    </div>
+    <button type="button" class="btn-create" onclick="location.href='<?= e(
+        BASE_URL . "/inbound/create",
+    ) ?>'">Create Inbound</button>
+</div>
 
-<p><a href="<?= e(
-    BASE_URL . "/inbound/create",
-) ?>">Create inbound request</a></p>
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Program</th>
+                <th>Letter Type</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if ($rows === []): ?>
+                <tr><td colspan="6">No inbound requests.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($rows as $row): ?>
+                <tr>
+                    <td>#<?= e(substr($row["inbound_request_id"], 0, 6)) ?></td>
+                    <td><?= e($row["name"]) ?></td>
+                    <td><?= e($row["program_name"]) ?></td>
+                    <td><?= e(ucfirst($row["letter_type"])) ?></td>
+                    <td><?= status_badge($row["status"]) ?></td>
+                    <td>
+                        <button type="button" class="gray" onclick="location.href='<?= e(
+                            BASE_URL .
+                                "/inbound/details?id=" .
+                                urlencode($row["inbound_request_id"]),
+                        ) ?>'">Details</button>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
 <?php page_end(); ?>

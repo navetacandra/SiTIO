@@ -28,109 +28,140 @@ $needPasporChecked =
 
 page_start("Edit PDLN");
 ?>
+<div class="title-container">
+    <h2 class="title">Edit PDLN</h2>
+    <p class="subtitle">Participants cannot be changed after the first submission.</p>
+</div>
+
 <form method="post" action="<?= e(BASE_URL . "/pdln/edit") ?>">
     <input type="hidden" name="id" value="<?= e($id) ?>">
-    <p>
-        <label for="activity_type">Activity type</label><br>
-        <input id="activity_type" name="activity_type" type="text" value="<?= old(
-            "activity_type",
-            $row["activity_type"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="activity_name">Activity name</label><br>
-        <input id="activity_name" name="activity_name" type="text" value="<?= old(
-            "activity_name",
-            $row["activity_name"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="dest_country">Destination country</label><br>
-        <input id="dest_country" name="dest_country" type="text" value="<?= old(
-            "dest_country",
-            $row["dest_country"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="dest_city">Destination city</label><br>
-        <input id="dest_city" name="dest_city" type="text" value="<?= old(
-            "dest_city",
-            $row["dest_city"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="dest_institution">Destination institution</label><br>
-        <input id="dest_institution" name="dest_institution" type="text" value="<?= old(
-            "dest_institution",
-            $row["dest_institution"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="start_date">Start date</label><br>
-        <input id="start_date" name="start_date" type="date" value="<?= old(
-            "start_date",
-            $row["start_date"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="end_date">End date</label><br>
-        <input id="end_date" name="end_date" type="date" value="<?= old(
-            "end_date",
-            $row["end_date"],
-        ) ?>" required>
-    </p>
-    <p>
-        <label for="follow_up_plan">Follow-up plan</label><br>
-        <textarea id="follow_up_plan" name="follow_up_plan" rows="4" cols="60" required><?= old(
-            "follow_up_plan",
-            $row["follow_up_plan"],
-        ) ?></textarea>
-    </p>
-    <p>
-        <label for="need_paspor_dinas">
-            <input id="need_paspor_dinas" name="need_paspor_dinas" type="checkbox" value="1"<?= $needPasporChecked
-                ? " checked"
-                : "" ?>>
-            Need paspor dinas
-        </label>
-    </p>
-    <button type="submit">Update</button>
+    <div class="card">
+        <div class="title-container"><h3 class="title">Activity</h3></div>
+        <div class="form-input">
+            <label for="activity_name">Activity Name<small class="required-mark">*</small></label>
+            <div class="input-group">
+                <input type="text" id="activity_name" name="activity_name" value="<?= old(
+                    "activity_name",
+                    $row["activity_name"],
+                ) ?>" required>
+            </div>
+        </div>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="activity_type">Activity Type<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <input type="text" id="activity_type" name="activity_type" value="<?= old(
+                        "activity_type",
+                        $row["activity_type"],
+                    ) ?>" required>
+                </div>
+            </div>
+            <div class="form-input">
+                <label for="dest_country">Destination Country<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <input type="text" id="dest_country" name="dest_country" value="<?= old(
+                        "dest_country",
+                        $row["dest_country"],
+                    ) ?>" required>
+                </div>
+            </div>
+        </div>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="dest_city">Destination City<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <input type="text" id="dest_city" name="dest_city" value="<?= old(
+                        "dest_city",
+                        $row["dest_city"],
+                    ) ?>" required>
+                </div>
+            </div>
+            <div class="form-input">
+                <label for="dest_institution">Destination Institution<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <input type="text" id="dest_institution" name="dest_institution" value="<?= old(
+                        "dest_institution",
+                        $row["dest_institution"],
+                    ) ?>" required>
+                </div>
+            </div>
+        </div>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="start_date">Start Date<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <input type="date" id="start_date" name="start_date" value="<?= old(
+                        "start_date",
+                        $row["start_date"],
+                    ) ?>" required>
+                </div>
+            </div>
+            <div class="form-input">
+                <label for="end_date">End Date<small class="required-mark">*</small></label>
+                <div class="input-group">
+                    <input type="date" id="end_date" name="end_date" value="<?= old(
+                        "end_date",
+                        $row["end_date"],
+                    ) ?>" required>
+                </div>
+            </div>
+        </div>
+        <div class="form-input">
+            <label for="follow_up_plan">Follow Up Plan<small class="required-mark">*</small></label>
+            <div class="input-group">
+                <textarea id="follow_up_plan" name="follow_up_plan" required><?= old(
+                    "follow_up_plan",
+                    $row["follow_up_plan"],
+                ) ?></textarea>
+            </div>
+        </div>
+        <div class="form-input">
+            <label for="need_paspor_dinas">
+                <input id="need_paspor_dinas" name="need_paspor_dinas" type="checkbox" value="1"<?= $needPasporChecked
+                    ? " checked"
+                    : "" ?>>
+                Need Paspor Dinas
+            </label>
+        </div>
+    </div>
+    <div class="input-box3">
+        <button type="submit" class="btn-submit">Update</button>
+        <a href="<?= e(
+            BASE_URL . "/pdln/details?id=" . urlencode($id),
+        ) ?>" class="back">Cancel</a>
+    </div>
 </form>
 
-<h2>Participants</h2>
-<p>Participants cannot be changed after the first submission.</p>
-<table border="1" cellpadding="6">
-    <thead>
-        <tr><th>Name</th><th>Role</th><th>Position</th></tr>
-    </thead>
-    <tbody>
-        <?php foreach ($participants as $participant): ?>
-            <tr>
-                <td><?= e($participant["full_name"]) ?></td>
-                <td><?= e($participant["role"]) ?></td>
-                <td><?= e($participant["position"] ?? "-") ?></td>
-            </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+<div class="card">
+    <h3 class="card-title">Participants</h3>
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Position</th></tr></thead>
+            <tbody>
+                <?php foreach ($participants as $participant): ?>
+                    <tr>
+                        <td><?= e($participant["full_name"]) ?></td>
+                        <td><?= e($participant["role"]) ?></td>
+                        <td><?= e($participant["position"] ?? "-") ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
 
-<h2>Documents</h2>
-<?php if ($documents === []): ?>
-    <p>No documents uploaded.</p>
-<?php else: ?>
-    <ul>
+<div class="card">
+    <h3 class="card-title">Documents</h3>
+    <?php if ($documents === []): ?>
+        <p class="content-body-thin">No documents uploaded.</p>
+    <?php else: ?>
         <?php foreach ($documents as $document): ?>
-            <li>
-                <?= e($document["document_type_name"]) ?>:
+            <p><?= e($document["document_type_name"]) ?> &middot;
                 <a href="<?= e(
                     media_url($document["file_path"]),
                 ) ?>" target="_blank" rel="noopener">Download</a>
-            </li>
+            </p>
         <?php endforeach; ?>
-    </ul>
-<?php endif; ?>
-
-<p><a href="<?= e(
-    BASE_URL . "/pdln/details?id=" . urlencode($id),
-) ?>">Back to details</a></p>
+    <?php endif; ?>
+</div>
 <?php page_end(); ?>
