@@ -1,0 +1,245 @@
+<?php declare(strict_types=1);
+
+/**
+ * -- Schema
+ * CREATE TABLE IF NOT EXISTS pdln (
+ *     pdln_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ *     activity_type VARCHAR(128) NOT NULL,
+ *     activity_name VARCHAR(255) NOT NULL,
+ *     dest_country VARCHAR(128) NOT NULL,
+ *     dest_city VARCHAR(128) NOT NULL,
+ *     dest_institution VARCHAR(255) NOT NULL,
+ *     start_date DATE NOT NULL,
+ *     end_date DATE NOT NULL,
+ *     follow_up_plan TEXT NOT NULL,
+ *     status VARCHAR(16) NOT NULL DEFAULT 'pending'
+ *         CHECK (status IN (
+ *             'pending', 'verification', 'approved', 'rejected', 'done'
+ *         )),
+ *     sp_setneg TEXT,
+ *     created_by UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+ *     need_paspor_dinas BOOLEAN NOT NULL DEFAULT TRUE,
+ *     deleted_at TIMESTAMPTZ
+ * )
+ */
+final class PDLN
+{
+    public const STATUSES = [
+        "pending",
+        "verification",
+        "approved",
+        "rejected",
+        "done",
+    ];
+    public const EDITABLE_STATUSES = [
+        "pending",
+        "verification",
+        "approved",
+        "rejected",
+    ];
+
+    private PDO $db;
+
+    public function __construct()
+    {
+        global $conn;
+        $this->db = $conn;
+    }
+
+    public function all(): array
+    {
+        return $this->db
+            ->query(
+                "SELECT p.pdln_id, p.activity_type, p.activity_name,
+                    p.dest_country, p.dest_city, p.dest_institution,
+                    p.start_date, p.end_date, p.follow_up_plan, p.status,
+                    p.sp_setneg, p.created_by, p.need_paspor_dinas,
+                    u.full_name AS creator_name
+                FROM pdln p
+                JOIN users u ON u.user_id = p.created_by
+                WHERE p.deleted_at IS NULL
+                ORDER BY p.start_date DESC",
+            )
+            ->fetchAll();
+    }
+
+    public function find(string $id): array|false
+    {
+        $stmt = $this->db->prepare(
+            "SELECT p.pdln_id, p.activity_type, p.activity_name,
+                p.dest_country, p.dest_city, p.dest_institution,
+                p.start_date, p.end_date, p.follow_up_plan, p.status,
+                p.sp_setneg, p.created_by, p.need_paspor_dinas,
+                u.full_name AS creator_name
+            FROM pdln p
+            JOIN users u ON u.user_id = p.created_by
+            WHERE p.pdln_id = ? AND p.deleted_at IS NULL",
+        );
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
+
+    public function create(
+        array $data,
+        array $participantIds,
+        array $documents,
+    ): string {
+        $participantIds = $this->validateParticipants($participantIds);
+
+        $this->db->beginTransaction();
+
+        try {
+            $stmt = $this->db->prepare(
+                "INSERT INTO pdln
+                    (activity_type, activity_name, dest_country, dest_city,
+                        dest_institution, start_date, end_date,
+                        follow_up_plan, created_by, need_paspor_dinas)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                RETURNING pdln_id",
+            );
+            $stmt->execute([
+                $data["activity_type"],
+                $data["activity_name"],
+                $data["dest_country"],
+                $data["dest_city"],
+                $data["dest_institution"],
+                $data["start_date"],
+                $data["end_date"],
+                $data["follow_up_plan"],
+                $data["created_by"],
+                $data["need_paspor_dinas"] ? "true" : "false",
+            ]);
+            $id = (string) $stmt->fetchColumn();
+
+            $participantStmt = $this->db->prepare(
+                "INSERT INTO pdln_participants (pdln_id, user_id)
+                VALUES (?, ?)",
+            );
+            foreach ($participantIds as $userId) {
+                $participantStmt->execute([$id, $userId]);
+            }
+
+            $documentStmt = $this->db->prepare(
+                "INSERT INTO pdln_documents
+                    (document_type_id, pdln_id, file_path)
+                VALUES (?, ?, ?)",
+            );
+            foreach ($documents as $document) {
+                $documentStmt->execute([
+                    $document["document_type_id"],
+                    $id,
+                    $document["file_path"],
+                ]);
+            }
+
+            $this->db->commit();
+            return $id;
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function update(string $id, array $data): int
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE pdln
+            SET activity_type = ?, activity_name = ?, dest_country = ?,
+                dest_city = ?, dest_institution = ?, start_date = ?,
+                end_date = ?, follow_up_plan = ?, need_paspor_dinas = ?
+            WHERE pdln_id = ? AND deleted_at IS NULL",
+        );
+        $stmt->execute([
+            $data["activity_type"],
+            $data["activity_name"],
+            $data["dest_country"],
+            $data["dest_city"],
+            $data["dest_institution"],
+            $data["start_date"],
+            $data["end_date"],
+            $data["follow_up_plan"],
+            $data["need_paspor_dinas"] ? "true" : "false",
+            $id,
+        ]);
+        return $stmt->rowCount();
+    }
+
+    public function setStatus(
+        string $id,
+        string $status,
+        ?string $spSetneg,
+    ): int {
+        if (!in_array($status, self::EDITABLE_STATUSES, true)) {
+            throw new InvalidArgumentException("Status is invalid.");
+        }
+
+        $spSetneg = $spSetneg === null ? null : trim($spSetneg);
+        if (
+            $status === "approved" &&
+            ($spSetneg === null || $spSetneg === "")
+        ) {
+            throw new InvalidArgumentException(
+                "SP Setneg is required when approving.",
+            );
+        }
+
+        $stmt = $this->db->prepare(
+            "UPDATE pdln
+            SET status = ?, sp_setneg = ?
+            WHERE pdln_id = ? AND deleted_at IS NULL AND status <> 'done'",
+        );
+        $stmt->execute([$status, $spSetneg, $id]);
+        return $stmt->rowCount();
+    }
+
+    public function delete(string $id): int
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE pdln SET deleted_at = NOW()
+            WHERE pdln_id = ? AND deleted_at IS NULL",
+        );
+        $stmt->execute([$id]);
+        return $stmt->rowCount();
+    }
+
+    /**
+     * Participant wajib punya UserLegal lengkap (tidak ada nilai NULL).
+     */
+    private function validateParticipants(array $participantIds): array
+    {
+        $participantIds = array_values(
+            array_unique(array_filter(array_map("strval", $participantIds))),
+        );
+
+        if ($participantIds === []) {
+            throw new InvalidArgumentException(
+                "At least one participant is required.",
+            );
+        }
+
+        $stmt = $this->db->prepare(
+            "SELECT u.user_id
+            FROM users u
+            JOIN user_legal ul ON ul.user_id = u.user_id
+            WHERE u.user_id = ? AND u.deleted_at IS NULL
+                AND ul.deleted_at IS NULL
+                AND ul.nik IS NOT NULL AND ul.nik <> ''
+                AND ul.nim IS NOT NULL AND ul.nim <> ''
+                AND ul.nip IS NOT NULL AND ul.nip <> ''
+                AND ul.paspor_num IS NOT NULL AND ul.paspor_num <> ''
+                AND ul.ktp IS NOT NULL AND ul.ktp <> ''
+                AND ul.paspor IS NOT NULL AND ul.paspor <> ''",
+        );
+
+        foreach ($participantIds as $userId) {
+            $stmt->execute([$userId]);
+            if ($stmt->fetchColumn() === false) {
+                throw new InvalidArgumentException(
+                    "Participant {$userId} has incomplete legal data.",
+                );
+            }
+        }
+
+        return $participantIds;
+    }
+}

@@ -7,6 +7,7 @@ require_once __DIR__ . "/../../models/User.php";
 require_post();
 
 $id = trim((string) ($_POST["id"] ?? ""));
+$fullName = trim((string) ($_POST["full_name"] ?? ""));
 $email = trim((string) ($_POST["email"] ?? ""));
 $phone = trim((string) ($_POST["phone"] ?? ""));
 $address = trim((string) ($_POST["address"] ?? ""));
@@ -66,6 +67,7 @@ if ($row["role"] === "struktural") {
 try {
     $user->update(
         $id,
+        $fullName,
         $email,
         $phone,
         $address,

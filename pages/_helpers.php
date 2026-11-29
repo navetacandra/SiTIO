@@ -43,6 +43,61 @@ function mime_type(string $path): string|false
     return (new finfo(FILEINFO_MIME_TYPE))->file($path);
 }
 
+function is_pdf(string $path): bool
+{
+    return mime_type($path) === "application/pdf";
+}
+
+function current_user_id(): ?string
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $id = $_SESSION["user_id"] ?? null;
+    return is_string($id) && $id !== "" ? $id : null;
+}
+
+/**
+ * Simpan satu file upload PDF ke storage. Mengembalikan path relatif.
+ * Melempar RuntimeException bila file bukan PDF atau melebihi batas.
+ */
+function save_pdf_upload(
+    array $file,
+    string $relativeDir,
+    int $maxBytes,
+): string {
+    if ((int) ($file["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        throw new RuntimeException("Failed to upload file.");
+    }
+
+    if ((int) ($file["size"] ?? 0) > $maxBytes) {
+        $mb = rtrim(rtrim(number_format($maxBytes / 1048576, 2), "0"), ".");
+        throw new RuntimeException("The file must be {$mb}MB or smaller.");
+    }
+
+    $tmpName = (string) ($file["tmp_name"] ?? "");
+    if ($tmpName === "" || !is_uploaded_file($tmpName)) {
+        throw new RuntimeException("Failed to upload file.");
+    }
+
+    if (!is_pdf($tmpName)) {
+        throw new RuntimeException("The file must be a PDF file.");
+    }
+
+    $dir = dirname(__DIR__) . "/" . trim($relativeDir, "/");
+    if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+        throw new RuntimeException("Failed to upload file.");
+    }
+
+    $fileName = bin2hex(random_bytes(16)) . ".pdf";
+    if (!move_uploaded_file($tmpName, $dir . "/" . $fileName)) {
+        throw new RuntimeException("Failed to upload file.");
+    }
+
+    return trim($relativeDir, "/") . "/" . $fileName;
+}
+
 function page_start(string $title): void
 {
     echo "<!doctype html>\n";

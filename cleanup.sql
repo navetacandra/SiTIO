@@ -5,6 +5,12 @@ ROLLBACK;
 
 BEGIN;
 
+DROP TABLE IF EXISTS reports;
+DROP TABLE IF EXISTS pdln_documents;
+DROP TABLE IF EXISTS pdln_participants;
+DROP TABLE IF EXISTS pdln;
+DROP TABLE IF EXISTS inbound_requests;
+DROP TABLE IF EXISTS outbound_requests;
 DROP TABLE IF EXISTS user_legal;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS ticket_media;

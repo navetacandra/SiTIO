@@ -15,6 +15,7 @@ page_start("Users");
     <thead>
         <tr>
             <th>ID</th>
+            <th>Full name</th>
             <th>Email</th>
             <th>Phone</th>
             <th>Role</th>
@@ -25,12 +26,13 @@ page_start("Users");
     <tbody>
         <?php if ($rows === []): ?>
             <tr>
-                <td colspan="6">No users.</td>
+                <td colspan="7">No users.</td>
             </tr>
         <?php endif; ?>
         <?php foreach ($rows as $row): ?>
             <tr>
                 <td><?= e($row["user_id"]) ?></td>
+                <td><?= e($row["full_name"]) ?></td>
                 <td><?= e($row["email"]) ?></td>
                 <td><?= e($row["phone"]) ?></td>
                 <td><?= e($row["role"]) ?></td>

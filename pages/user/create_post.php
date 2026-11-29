@@ -7,6 +7,7 @@ require_once __DIR__ . "/../../models/User.php";
 require_post();
 
 $role = trim((string) ($_POST["role"] ?? ""));
+$fullName = trim((string) ($_POST["full_name"] ?? ""));
 $email = trim((string) ($_POST["email"] ?? ""));
 $phone = trim((string) ($_POST["phone"] ?? ""));
 $password = (string) ($_POST["password"] ?? "");
@@ -30,6 +31,7 @@ try {
         }
 
         $user->createStruktural(
+            $fullName,
             $email,
             $phone,
             $password,
@@ -46,6 +48,7 @@ try {
         }
 
         $user->createDosen(
+            $fullName,
             $email,
             $phone,
             $password,
@@ -72,6 +75,7 @@ try {
         }
 
         $user->createMahasiswa(
+            $fullName,
             $email,
             $phone,
             $password,

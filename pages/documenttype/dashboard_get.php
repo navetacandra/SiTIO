@@ -16,14 +16,13 @@ page_start("Document Types");
             <th>Name</th>
             <th>Code</th>
             <th>Required</th>
-            <th>Max size (KB)</th>
             <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         <?php if ($rows === []): ?>
             <tr>
-                <td colspan="6">No document types.</td>
+                <td colspan="5">No document types.</td>
             </tr>
         <?php endif; ?>
         <?php foreach ($rows as $row): ?>
@@ -32,7 +31,6 @@ page_start("Document Types");
                 <td><?= e($row["document_type_name"]) ?></td>
                 <td><?= e($row["document_type_code"]) ?></td>
                 <td><?= $row["is_required"] ? "Yes" : "No" ?></td>
-                <td><?= e($row["max_size"]) ?></td>
                 <td>
                     <a href="<?= BASE_URL ?>/document-types/edit?id=<?= e(
     $row["document_type_id"],

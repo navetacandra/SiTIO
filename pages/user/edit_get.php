@@ -51,6 +51,13 @@ page_start("Edit User");
         <input type="text" value="<?= e($row["role"]) ?>" readonly>
     </p>
     <p>
+        <label for="full_name">Full name</label><br>
+        <input id="full_name" name="full_name" type="text" value="<?= old(
+            "full_name",
+            $row["full_name"],
+        ) ?>" required>
+    </p>
+    <p>
         <label for="email">Email</label><br>
         <input id="email" name="email" type="email" value="<?= old(
             "email",

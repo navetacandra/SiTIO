@@ -7,7 +7,6 @@
  *     document_type_name VARCHAR(128) NOT NULL,
  *     document_type_code VARCHAR(128) NOT NULL,
  *     is_required BOOLEAN NOT NULL DEFAULT FALSE,
- *     max_size INTEGER NOT NULL,
  *     deleted_at TIMESTAMPTZ
  * );
  *
@@ -30,7 +29,7 @@ final class DocumentType
         return $this->db
             ->query(
                 "SELECT document_type_id, document_type_name, document_type_code,
-                    is_required, max_size
+                    is_required
                 FROM document_types
                 WHERE deleted_at IS NULL
                 ORDER BY document_type_name",
@@ -42,7 +41,7 @@ final class DocumentType
     {
         $stmt = $this->db->prepare(
             "SELECT document_type_id, document_type_name, document_type_code,
-                is_required, max_size
+                is_required
             FROM document_types
             WHERE document_type_id = ? AND deleted_at IS NULL",
         );
@@ -50,39 +49,32 @@ final class DocumentType
         return $stmt->fetch();
     }
 
-    public function create(string $name, bool $isRequired, int $maxSize): int
+    public function create(string $name, bool $isRequired): int
     {
         $stmt = $this->db->prepare(
             "INSERT INTO document_types
-                (document_type_name, document_type_code, is_required, max_size)
-            VALUES (?, ?, ?, ?)",
+                (document_type_name, document_type_code, is_required)
+            VALUES (?, ?, ?)",
         );
         $stmt->execute([
             $name,
             $this->generateCode($name),
             $isRequired ? "true" : "false",
-            $maxSize,
         ]);
         return $stmt->rowCount();
     }
 
-    public function update(
-        string $id,
-        string $name,
-        bool $isRequired,
-        int $maxSize,
-    ): int {
+    public function update(string $id, string $name, bool $isRequired): int
+    {
         $stmt = $this->db->prepare(
             "UPDATE document_types
-            SET document_type_name = ?, document_type_code = ?, is_required = ?,
-                max_size = ?
+            SET document_type_name = ?, document_type_code = ?, is_required = ?
             WHERE document_type_id = ? AND deleted_at IS NULL",
         );
         $stmt->execute([
             $name,
             $this->generateCode($name),
             $isRequired ? "true" : "false",
-            $maxSize,
             $id,
         ]);
         return $stmt->rowCount();

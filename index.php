@@ -9,6 +9,14 @@ $page = trim((string) ($_GET["page"] ?? ""), "/");
 $route = "/" . $page;
 unset($_GET["page"]); // remove unused
 
+$programType = null;
+
+if (str_starts_with($route, "/inbound-programs")) {
+    $programType = "inbound";
+} elseif (str_starts_with($route, "/outbound-programs")) {
+    $programType = "outbound";
+}
+
 $routes = [
     "/" => [
         "GET" => BASE_URL . "/pages/user/login_get.php",
@@ -76,19 +84,85 @@ $routes = [
     "/faqs/delete" => [
         "POST" => BASE_URL . "/pages/faq/delete_post.php",
     ],
-    "/programs" => [
+    "/inbound-programs" => [
         "GET" => BASE_URL . "/pages/program/dashboard_get.php",
     ],
-    "/programs/create" => [
+    "/inbound-programs/create" => [
         "GET" => BASE_URL . "/pages/program/create_get.php",
         "POST" => BASE_URL . "/pages/program/create_post.php",
     ],
-    "/programs/edit" => [
+    "/inbound-programs/edit" => [
         "GET" => BASE_URL . "/pages/program/edit_get.php",
         "POST" => BASE_URL . "/pages/program/edit_post.php",
     ],
-    "/programs/delete" => [
+    "/inbound-programs/delete" => [
         "POST" => BASE_URL . "/pages/program/delete_post.php",
+    ],
+    "/outbound-programs" => [
+        "GET" => BASE_URL . "/pages/program/dashboard_get.php",
+    ],
+    "/outbound-programs/create" => [
+        "GET" => BASE_URL . "/pages/program/create_get.php",
+        "POST" => BASE_URL . "/pages/program/create_post.php",
+    ],
+    "/outbound-programs/edit" => [
+        "GET" => BASE_URL . "/pages/program/edit_get.php",
+        "POST" => BASE_URL . "/pages/program/edit_post.php",
+    ],
+    "/outbound-programs/delete" => [
+        "POST" => BASE_URL . "/pages/program/delete_post.php",
+    ],
+    "/pdln" => [
+        "GET" => BASE_URL . "/pages/pdln/dashboard_get.php",
+    ],
+    "/pdln/create" => [
+        "GET" => BASE_URL . "/pages/pdln/create_get.php",
+        "POST" => BASE_URL . "/pages/pdln/create_post.php",
+    ],
+    "/pdln/edit" => [
+        "GET" => BASE_URL . "/pages/pdln/edit_get.php",
+        "POST" => BASE_URL . "/pages/pdln/edit_post.php",
+    ],
+    "/pdln/details" => [
+        "GET" => BASE_URL . "/pages/pdln/details_get.php",
+    ],
+    "/pdln/delete" => [
+        "POST" => BASE_URL . "/pages/pdln/delete_post.php",
+    ],
+    "/pdln/status" => [
+        "POST" => BASE_URL . "/pages/pdln/status_post.php",
+    ],
+    "/pdln/report" => [
+        "POST" => BASE_URL . "/pages/pdln/report_post.php",
+    ],
+    "/pdln/user-search" => [
+        "GET" => BASE_URL . "/pages/pdln/user_search_get.php",
+    ],
+    "/inbound" => [
+        "GET" => BASE_URL . "/pages/inbound/dashboard_get.php",
+    ],
+    "/inbound/create" => [
+        "GET" => BASE_URL . "/pages/inbound/create_get.php",
+        "POST" => BASE_URL . "/pages/inbound/create_post.php",
+    ],
+    "/inbound/details" => [
+        "GET" => BASE_URL . "/pages/inbound/details_get.php",
+    ],
+    "/inbound/status" => [
+        "POST" => BASE_URL . "/pages/inbound/status_post.php",
+    ],
+    "/outbound" => [
+        "GET" => BASE_URL . "/pages/outbound/dashboard_get.php",
+    ],
+    "/outbound/create" => [
+        "GET" => BASE_URL . "/pages/outbound/create_get.php",
+        "POST" => BASE_URL . "/pages/outbound/create_post.php",
+    ],
+    "/outbound/details" => [
+        "GET" => BASE_URL . "/pages/outbound/details_get.php",
+    ],
+    "/outbound/status" => [
+        "POST" => BASE_URL . "/pages/outbound/status_post.php",
     ],
     "/document-types" => [
         "GET" => BASE_URL . "/pages/documenttype/dashboard_get.php",

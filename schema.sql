@@ -5,6 +5,12 @@
 ROLLBACK;
 
 BEGIN;
+DROP TABLE IF EXISTS reports;
+DROP TABLE IF EXISTS pdln_documents;
+DROP TABLE IF EXISTS pdln_participants;
+DROP TABLE IF EXISTS pdln;
+DROP TABLE IF EXISTS inbound_requests;
+DROP TABLE IF EXISTS outbound_requests;
 DROP TABLE IF EXISTS user_legal;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS ticket_media;
@@ -58,9 +64,17 @@ CREATE TABLE IF NOT EXISTS programs (
     program_type VARCHAR(16) NOT NULL
         CHECK (program_type IN ('inbound', 'outbound')),
     program_name VARCHAR(255) NOT NULL,
+    study_program_id UUID
+        REFERENCES study_programs(study_program_id) ON DELETE SET NULL,
+    dest_country VARCHAR(128),
+    dest_institution VARCHAR(255),
     start_at TIMESTAMPTZ NOT NULL,
     end_at TIMESTAMPTZ NOT NULL,
-    deleted_at TIMESTAMPTZ
+    deleted_at TIMESTAMPTZ,
+    CONSTRAINT programs_outbound_dest_check CHECK (
+        program_type <> 'outbound'
+        OR (dest_country IS NOT NULL AND dest_institution IS NOT NULL)
+    )
 );
 
 CREATE TABLE IF NOT EXISTS document_types (
@@ -68,7 +82,6 @@ CREATE TABLE IF NOT EXISTS document_types (
     document_type_name VARCHAR(128) NOT NULL,
     document_type_code VARCHAR(128) NOT NULL,
     is_required BOOLEAN NOT NULL DEFAULT FALSE,
-    max_size INTEGER NOT NULL,
     deleted_at TIMESTAMPTZ
 );
 
@@ -102,6 +115,7 @@ CREATE TABLE IF NOT EXISTS ticket_media (
 
 CREATE TABLE IF NOT EXISTS users (
     user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    full_name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
     phone VARCHAR(32) NOT NULL,
     password VARCHAR(255) NOT NULL,
@@ -159,6 +173,95 @@ CREATE TABLE IF NOT EXISTS user_legal (
     paspor_num VARCHAR(32),
     ktp TEXT,
     paspor TEXT,
+    deleted_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS pdln (
+    pdln_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    activity_type VARCHAR(128) NOT NULL,
+    activity_name VARCHAR(255) NOT NULL,
+    dest_country VARCHAR(128) NOT NULL,
+    dest_city VARCHAR(128) NOT NULL,
+    dest_institution VARCHAR(255) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    follow_up_plan TEXT NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'pending'
+        CHECK (status IN (
+            'pending', 'verification', 'approved', 'rejected', 'done'
+        )),
+    sp_setneg TEXT,
+    created_by UUID NOT NULL
+        REFERENCES users(user_id) ON DELETE CASCADE,
+    need_paspor_dinas BOOLEAN NOT NULL DEFAULT TRUE,
+    deleted_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS pdln_participants (
+    pdln_id UUID NOT NULL
+        REFERENCES pdln(pdln_id) ON DELETE CASCADE,
+    user_id UUID NOT NULL
+        REFERENCES users(user_id) ON DELETE CASCADE,
+    PRIMARY KEY (pdln_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS pdln_documents (
+    pdln_document_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    document_type_id UUID NOT NULL
+        REFERENCES document_types(document_type_id) ON DELETE CASCADE,
+    pdln_id UUID NOT NULL
+        REFERENCES pdln(pdln_id) ON DELETE CASCADE,
+    file_path TEXT NOT NULL,
+    deleted_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+    report_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    follow_up TEXT NOT NULL,
+    recommendation TEXT NOT NULL,
+    cost_usage NUMERIC(15, 2) NOT NULL,
+    file_path TEXT NOT NULL,
+    pdln_id UUID NOT NULL UNIQUE
+        REFERENCES pdln(pdln_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS inbound_requests (
+    inbound_request_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    birth_date DATE NOT NULL,
+    birth_location VARCHAR(128) NOT NULL,
+    residential_address TEXT NOT NULL,
+    dest_address TEXT NOT NULL,
+    paspor_num VARCHAR(32) NOT NULL,
+    paspor_exp DATE NOT NULL,
+    letter_type VARCHAR(16) NOT NULL
+        CHECK (letter_type IN ('warranty', 'exchange')),
+    program_id UUID NOT NULL
+        REFERENCES programs(program_id) ON DELETE CASCADE,
+    status VARCHAR(16) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'verification', 'approved', 'rejected')),
+    loa_file TEXT NOT NULL,
+    paspor_file TEXT NOT NULL,
+    final_letter TEXT,
+    deleted_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS outbound_requests (
+    outbound_request_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL
+        REFERENCES users(user_id) ON DELETE CASCADE,
+    academic_year VARCHAR(16) NOT NULL,
+    semester VARCHAR(16) NOT NULL,
+    go_as VARCHAR(128) NOT NULL,
+    program_id UUID NOT NULL
+        REFERENCES programs(program_id) ON DELETE CASCADE,
+    status VARCHAR(16) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'verification', 'approved', 'rejected')),
+    letter_type VARCHAR(32) NOT NULL
+        CHECK (letter_type IN ('enrollment', 'visa_recommendation')),
+    loa_file TEXT NOT NULL,
+    final_letter TEXT,
     deleted_at TIMESTAMPTZ
 );
 COMMIT;

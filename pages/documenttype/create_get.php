@@ -21,12 +21,6 @@ page_start("Create Document Type");
             Required
         </label>
     </p>
-    <p>
-        <label for="max_size">Max size (KB)</label><br>
-        <input id="max_size" name="max_size" type="number" min="1" value="<?= old(
-            "max_size",
-        ) ?>" required>
-    </p>
     <button type="submit">Save</button>
 </form>
 

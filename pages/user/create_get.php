@@ -50,6 +50,12 @@ page_start("Create " . ucfirst($role) . " User");
 <form method="post" action="<?= BASE_URL ?>/users/create">
     <input type="hidden" name="role" value="<?= e($role) ?>">
     <p>
+        <label for="full_name">Full name</label><br>
+        <input id="full_name" name="full_name" type="text" value="<?= old(
+            "full_name",
+        ) ?>" required>
+    </p>
+    <p>
         <label for="email">Email</label><br>
         <input id="email" name="email" type="email" value="<?= old(
             "email",

@@ -4,6 +4,7 @@
  * -- Schema
  * CREATE TABLE IF NOT EXISTS users (
  *     user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ *     full_name VARCHAR(255) NOT NULL,
  *     email VARCHAR(255) NOT NULL,
  *     phone VARCHAR(32) NOT NULL,
  *     password VARCHAR(255) NOT NULL,
@@ -66,12 +67,12 @@ final class User
     {
         return $this->db
             ->query(
-                "SELECT user_id, email, phone, role, address, birth_date,
-                    birth_location, position, department_id, study_program_id,
-                    admission_date, is_active
+                "SELECT user_id, full_name, email, phone, role, address,
+                    birth_date, birth_location, position, department_id,
+                    study_program_id, admission_date, is_active
                 FROM users
                 WHERE deleted_at IS NULL
-                ORDER BY COALESCE(email, phone)",
+                ORDER BY full_name",
             )
             ->fetchAll();
     }
@@ -79,9 +80,9 @@ final class User
     public function find(string $id): array|false
     {
         $stmt = $this->db->prepare(
-            "SELECT user_id, email, phone, role, address, birth_date,
-                birth_location, position, department_id, study_program_id,
-                admission_date, is_active
+            "SELECT user_id, full_name, email, phone, role, address,
+                birth_date, birth_location, position, department_id,
+                study_program_id, admission_date, is_active
             FROM users
             WHERE user_id = ? AND deleted_at IS NULL",
         );
@@ -91,6 +92,7 @@ final class User
 
     public function update(
         string $id,
+        string $fullName,
         string $email,
         string $phone,
         string $address,
@@ -103,15 +105,21 @@ final class User
         bool $isActive,
         ?string $password = null,
     ): int {
+        $fullName = trim($fullName);
         $email = $this->normalizeEmail($email);
         $phone = $this->normalizePhone($phone);
         $address = trim($address);
         $birthDate = trim($birthDate);
         $birthLocation = trim($birthLocation);
 
-        if ($address === "" || $birthDate === "" || $birthLocation === "") {
+        if (
+            $fullName === "" ||
+            $address === "" ||
+            $birthDate === "" ||
+            $birthLocation === ""
+        ) {
             throw new InvalidArgumentException(
-                "Address, birth date, and birth location are required.",
+                "Full name, address, birth date, and birth location are required.",
             );
         }
 
@@ -121,7 +129,7 @@ final class User
 
         $stmt = $this->db->prepare(
             "UPDATE users
-            SET email = ?, phone = ?, address = ?, birth_date = ?,
+            SET full_name = ?, email = ?, phone = ?, address = ?, birth_date = ?,
                 birth_location = ?, position = ?, department_id = ?,
                 study_program_id = ?, admission_date = ?, is_active = ?,
                 password = COALESCE(?, password)
@@ -129,6 +137,7 @@ final class User
         );
 
         $stmt->execute([
+            $fullName,
             $email,
             $phone,
             $address,
@@ -149,6 +158,7 @@ final class User
     }
 
     public function createStruktural(
+        string $fullName,
         string $email,
         string $phone,
         string $password,
@@ -159,6 +169,7 @@ final class User
     ): string {
         return $this->createBase(
             "struktural",
+            $fullName,
             $email,
             $phone,
             $password,
@@ -173,6 +184,7 @@ final class User
     }
 
     public function createDosen(
+        string $fullName,
         string $email,
         string $phone,
         string $password,
@@ -183,6 +195,7 @@ final class User
     ): string {
         return $this->createBase(
             "dosen",
+            $fullName,
             $email,
             $phone,
             $password,
@@ -197,6 +210,7 @@ final class User
     }
 
     public function createMahasiswa(
+        string $fullName,
         string $email,
         string $phone,
         string $password,
@@ -209,6 +223,7 @@ final class User
     ): string {
         return $this->createBase(
             "mahasiswa",
+            $fullName,
             $email,
             $phone,
             $password,
@@ -220,6 +235,33 @@ final class User
             $studyProgramId,
             $admissionDate,
         );
+    }
+
+    /**
+     * Cari user yang datanya lengkap (UserLegal terisi semua) untuk participant.
+     */
+    public function search(string $query, int $limit = 10): array
+    {
+        $term = "%" . trim($query) . "%";
+        $limit = max(1, min($limit, 25));
+
+        $stmt = $this->db->prepare(
+            "SELECT u.user_id, u.full_name, u.role, u.position
+            FROM users u
+            JOIN user_legal ul ON ul.user_id = u.user_id
+            WHERE u.deleted_at IS NULL AND ul.deleted_at IS NULL
+                AND ul.nik IS NOT NULL AND ul.nik <> ''
+                AND ul.nim IS NOT NULL AND ul.nim <> ''
+                AND ul.nip IS NOT NULL AND ul.nip <> ''
+                AND ul.paspor_num IS NOT NULL AND ul.paspor_num <> ''
+                AND ul.ktp IS NOT NULL AND ul.ktp <> ''
+                AND ul.paspor IS NOT NULL AND ul.paspor <> ''
+                AND (u.full_name ILIKE ? OR u.email ILIKE ?)
+            ORDER BY u.full_name
+            LIMIT {$limit}",
+        );
+        $stmt->execute([$term, $term]);
+        return $stmt->fetchAll();
     }
 
     public function login(string $emailOrPhone, string $password): array|false
@@ -297,6 +339,7 @@ final class User
 
     private function createBase(
         string $role,
+        string $fullName,
         string $email,
         string $phone,
         string $password,
@@ -308,15 +351,21 @@ final class User
         ?string $studyProgramId,
         ?string $admissionDate,
     ): string {
+        $fullName = trim($fullName);
         $email = $this->normalizeEmail($email);
         $phone = $this->normalizePhone($phone);
         $address = trim($address);
         $birthDate = trim($birthDate);
         $birthLocation = trim($birthLocation);
 
-        if ($address === "" || $birthDate === "" || $birthLocation === "") {
+        if (
+            $fullName === "" ||
+            $address === "" ||
+            $birthDate === "" ||
+            $birthLocation === ""
+        ) {
             throw new InvalidArgumentException(
-                "Address, birth date, and birth location are required.",
+                "Full name, address, birth date, and birth location are required.",
             );
         }
 
@@ -329,13 +378,14 @@ final class User
         try {
             $stmt = $this->db->prepare(
                 "INSERT INTO users
-                    (email, phone, password, role, address, birth_date,
-                        birth_location, position, department_id,
+                    (full_name, email, phone, password, role, address,
+                        birth_date, birth_location, position, department_id,
                         study_program_id, admission_date)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING user_id",
             );
             $stmt->execute([
+                $fullName,
                 $email,
                 $phone,
                 password_hash($password, PASSWORD_BCRYPT),
