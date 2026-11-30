@@ -1,6 +1,10 @@
 <?php declare(strict_types=1);
 
 require_once __DIR__ . "/../_helpers.php";
+
+if (auth_user() !== null) {
+    redirect("/dashboard");
+}
 ?>
 <!doctype html>
 <html lang="en">

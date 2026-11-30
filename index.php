@@ -1,8 +1,10 @@
 <?php
 
+define("SITIO_ENTRY", true);
 define("BASE_URL", "/SiTIO");
 
 require_once __DIR__ . "/database.php";
+require_once __DIR__ . "/pages/_helpers.php";
 
 $method = $_SERVER["REQUEST_METHOD"];
 $page = trim((string) ($_GET["page"] ?? ""), "/");
@@ -27,6 +29,10 @@ $routes = [
     ],
     "/dashboard" => [
         "GET" => BASE_URL . "/pages/dashboard/dashboard_get.php",
+    ],
+    "/profile" => [
+        "GET" => BASE_URL . "/pages/profile/profile_get.php",
+        "POST" => BASE_URL . "/pages/profile/profile_post.php",
     ],
     "/logout" => [
         "POST" => BASE_URL . "/pages/user/logout_post.php",
@@ -220,13 +226,49 @@ $routes = [
 $matchedRoute = $routes[$route] ?? null;
 
 if ($matchedRoute === null) {
-    http_response_code(404);
-    exit();
+    abort_http(404);
 }
 
 if (!isset($matchedRoute[$method])) {
-    http_response_code(405);
-    exit();
+    abort_http(405);
+}
+
+$publicRoutes = ["/", "/login", "/logout"];
+
+if (!in_array($route, $publicRoutes, true)) {
+    require_auth();
+
+    $adminPrefixes = [
+        "/departments",
+        "/study-programs",
+        "/inbound-programs",
+        "/outbound-programs",
+        "/faqs",
+        "/faq",
+        "/document-types",
+        "/users",
+        "/user-legal",
+    ];
+    $adminRoutes = [
+        "/pdln/delete",
+        "/pdln/status",
+        "/inbound/status",
+        "/outbound/status",
+        "/tickets/edit",
+    ];
+
+    $needsAdmin = in_array($route, $adminRoutes, true);
+
+    foreach ($adminPrefixes as $prefix) {
+        if ($route === $prefix || str_starts_with($route, $prefix . "/")) {
+            $needsAdmin = true;
+            break;
+        }
+    }
+
+    if ($needsAdmin) {
+        require_role(["admin"]);
+    }
 }
 
 require __DIR__ . "/" . ltrim($matchedRoute[$method], BASE_URL);

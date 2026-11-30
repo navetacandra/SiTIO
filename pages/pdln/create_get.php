@@ -5,9 +5,6 @@ require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/DocumentType.php";
 
 $documentTypes = (new DocumentType())->all();
-$needPasporChecked =
-    ($_SERVER["REQUEST_METHOD"] ?? "") !== "POST" ||
-    isset($_POST["need_paspor_dinas"]);
 
 page_start("Create PDLN");
 ?>
@@ -90,14 +87,6 @@ page_start("Create PDLN");
                     "follow_up_plan",
                 ) ?></textarea>
             </div>
-        </div>
-        <div class="form-input">
-            <label for="need_paspor_dinas">
-                <input id="need_paspor_dinas" name="need_paspor_dinas" type="checkbox" value="1"<?= $needPasporChecked
-                    ? " checked"
-                    : "" ?>>
-                Need Paspor Dinas
-            </label>
         </div>
     </div>
 

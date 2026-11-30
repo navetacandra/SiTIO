@@ -1,5 +1,9 @@
 RewriteEngine On
 
+# block direct access to application files
+RewriteRule ^(models|pages)/ - [F,END,NC]
+RewriteRule ^(database\.php|schema\.sql|cleanup\.sql|php\.ini|php_error\.log)$ - [F,END,NC]
+
 # block direct acces file system
 # RewriteRule \.(log|ini|php|sql|old)$ - [F,END,NC]
 

@@ -25,8 +25,7 @@ $user = new User();
 $row = $user->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("User not found.", BASE_URL . "/users");
+    abort_http(404);
 }
 
 $position = null;

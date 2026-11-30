@@ -14,8 +14,7 @@ $department = new Department();
 $row = $department->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("Department not found.", BASE_URL . "/departments");
+    abort_http(404);
 }
 
 $title = "Edit Department";

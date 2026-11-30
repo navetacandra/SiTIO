@@ -27,7 +27,10 @@ $link = static fn(string $key): string => $active === $key ||
     <?= $extraHead ?>
 </head>
 <body>
-<?php require __DIR__ . "/components/sidebar.php"; ?>
+<?php require __DIR__ .
+    (is_admin()
+        ? "/components/sidebar.php"
+        : "/components/sidebar_user.php"); ?>
 <?php require __DIR__ . "/components/navbar.php"; ?>
 <main id="dashboard">
     <div class="container">

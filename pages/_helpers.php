@@ -59,6 +59,116 @@ function current_user_id(): ?string
 }
 
 /**
+ * User login aktif dari session (di-cache per request).
+ */
+function auth_user(): ?array
+{
+    if (array_key_exists("auth_user", $GLOBALS)) {
+        return $GLOBALS["auth_user"];
+    }
+
+    $id = current_user_id();
+
+    if ($id === null) {
+        return $GLOBALS["auth_user"] = null;
+    }
+
+    require_once __DIR__ . "/../models/User.php";
+    $user = (new User())->find($id);
+
+    if ($user === false || !$user["is_active"]) {
+        unset($_SESSION["user_id"]);
+        return $GLOBALS["auth_user"] = null;
+    }
+
+    return $GLOBALS["auth_user"] = $user;
+}
+
+function auth_role(): ?string
+{
+    $user = auth_user();
+    return $user === null ? null : (string) $user["role"];
+}
+
+function is_admin(): bool
+{
+    return auth_role() === "admin";
+}
+
+function require_auth(): array
+{
+    $user = auth_user();
+
+    if ($user === null) {
+        redirect("/login");
+    }
+
+    return $user;
+}
+
+/**
+ * @param list<string> $roles
+ */
+function require_role(array $roles): array
+{
+    $user = require_auth();
+
+    if (!in_array($user["role"], $roles, true)) {
+        abort_http(403);
+    }
+
+    return $user;
+}
+
+/**
+ * Tampilkan halaman error HTTP memakai desain design/eror.
+ */
+function abort_http(int $code): never
+{
+    $errors = [
+        403 => ["Unauthorized", "unauthorized.svg"],
+        404 => ["NotFound", "notfound.svg"],
+        405 => ["NotAllowed", "notAllowed.svg"],
+    ];
+
+    if (!isset($errors[$code])) {
+        $code = 404;
+    }
+
+    [$message, $image] = $errors[$code];
+
+    http_response_code($code);
+
+    $back = BASE_URL . "/login";
+    if (isset($GLOBALS["conn"]) && auth_user() !== null) {
+        $back = BASE_URL . "/dashboard";
+    }
+
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8">';
+    echo '<meta name="viewport" content="width=device-width">';
+    echo "<title>{$code} {$message} - SiTIO PNJ</title>";
+    echo '<link rel="stylesheet" href="' . e(BASE_URL . "/style.css") . '">';
+    echo '<link rel="icon" type="image/png" href="' .
+        e(BASE_URL . "/logo.png") .
+        '">';
+    echo '</head><body><main class="error-page"><div class="error-container">';
+    echo '<div class="error-image"><img src="' .
+        e(BASE_URL . "/" . $image) .
+        '" alt="' .
+        e($code . " " . $message) .
+        '"></div>';
+    echo '<div class="error-content"><h1>' .
+        e($code) .
+        '</h1><p class="error-message">' .
+        e($message) .
+        "</p>";
+    echo '<a href="' .
+        e($back) .
+        '" class="btn-back">GO BACK</a></div></div></main></body></html>';
+    exit();
+}
+
+/**
  * Simpan satu file upload PDF ke storage. Mengembalikan path relatif.
  * Melempar RuntimeException bila file bukan PDF atau melebihi batas.
  */
@@ -160,13 +270,35 @@ function redirect(string $path): never
 function fail_page(string $message, string $back = ""): never
 {
     http_response_code(400);
+
+    if (auth_user() === null) {
+        $back = $back === "" ? BASE_URL . "/login" : $back;
+        echo '<!doctype html><html lang="en"><head><meta charset="utf-8">';
+        echo '<meta name="viewport" content="width=device-width">';
+        echo "<title>Error - SiTIO PNJ</title>";
+        echo '<link rel="stylesheet" href="' .
+            e(BASE_URL . "/style.css") .
+            '">';
+        echo '</head><body><main class="error-page"><div class="error-container">';
+        echo '<div class="error-content"><h1>400</h1>';
+        echo '<p class="error-message">' . e($message) . "</p>";
+        echo '<a href="' . e($back) . '" class="btn-back">GO BACK</a>';
+        echo "</div></div></main></body></html>";
+        exit();
+    }
+
     page_start("Error");
     echo "<p>" . e($message) . "</p>\n";
 
     if ($back !== "") {
-        echo '<p><a href="' . e($back) . '">Back</a></p>' . "\n";
+        echo '<p><a href="' . e($back) . '" class="back">Back</a></p>' . "\n";
     }
 
     page_end();
     exit();
+}
+
+// Tolak akses langsung ke file halaman; semua request harus lewat index.php.
+if (!defined("SITIO_ENTRY")) {
+    abort_http(404);
 }

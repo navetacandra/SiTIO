@@ -13,8 +13,7 @@ if ($id === "") {
 $row = (new DocumentType())->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("Document type not found.", BASE_URL . "/document-types");
+    abort_http(404);
 }
 
 $isRequiredChecked =

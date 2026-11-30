@@ -14,8 +14,7 @@ $faq = new Faq();
 $row = $faq->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("FAQ not found.", BASE_URL . "/faqs");
+    abort_http(404);
 }
 
 $title = "Edit FAQ";

@@ -13,6 +13,12 @@ if ($id === "") {
     fail_page("PDLN ID is required.", BASE_URL . "/pdln");
 }
 
+$current = (new PDLN())->find($id);
+
+if ($current === false) {
+    abort_http(404);
+}
+
 $data = [
     "activity_type" => trim((string) ($_POST["activity_type"] ?? "")),
     "activity_name" => trim((string) ($_POST["activity_name"] ?? "")),
@@ -22,7 +28,9 @@ $data = [
     "start_date" => trim((string) ($_POST["start_date"] ?? "")),
     "end_date" => trim((string) ($_POST["end_date"] ?? "")),
     "follow_up_plan" => trim((string) ($_POST["follow_up_plan"] ?? "")),
-    "need_paspor_dinas" => isset($_POST["need_paspor_dinas"]),
+    "need_paspor_dinas" => is_admin()
+        ? isset($_POST["need_paspor_dinas"])
+        : (bool) $current["need_paspor_dinas"],
 ];
 
 foreach ($data as $key => $value) {

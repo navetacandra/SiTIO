@@ -22,8 +22,7 @@ if ($id === "") {
 $row = (new Program())->find($id);
 
 if ($row === false || $row["program_type"] !== $programType) {
-    http_response_code(404);
-    fail_page("Program not found.", BASE_URL . $prefix);
+    abort_http(404);
 }
 
 $studyPrograms = (new StudyProgram())->all();

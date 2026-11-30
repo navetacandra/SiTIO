@@ -13,8 +13,7 @@ if ($userId === "") {
 $row = (new UserLegal())->find($userId);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("User legal data not found.", BASE_URL . "/user-legal");
+    abort_http(404);
 }
 
 page_start("Edit User Legal");

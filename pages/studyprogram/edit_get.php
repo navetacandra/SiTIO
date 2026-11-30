@@ -15,8 +15,7 @@ $studyProgram = new StudyProgram();
 $row = $studyProgram->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("Study program not found.", BASE_URL . "/study-programs");
+    abort_http(404);
 }
 
 $department = new Department();

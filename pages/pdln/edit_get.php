@@ -15,16 +15,11 @@ if ($id === "") {
 $row = (new PDLN())->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("PDLN not found.", BASE_URL . "/pdln");
+    abort_http(404);
 }
 
 $participants = (new PDLNParticipant())->all($id);
 $documents = (new PDLNDocument())->all($id);
-$needPasporChecked =
-    ($_SERVER["REQUEST_METHOD"] ?? "") === "POST"
-        ? isset($_POST["need_paspor_dinas"])
-        : (bool) $row["need_paspor_dinas"];
 
 page_start("Edit PDLN");
 ?>
@@ -115,14 +110,28 @@ page_start("Edit PDLN");
                 ) ?></textarea>
             </div>
         </div>
-        <div class="form-input">
-            <label for="need_paspor_dinas">
-                <input id="need_paspor_dinas" name="need_paspor_dinas" type="checkbox" value="1"<?= $needPasporChecked
-                    ? " checked"
-                    : "" ?>>
-                Need Paspor Dinas
-            </label>
-        </div>
+        <?php if (is_admin()): ?>
+            <div class="form-input">
+                <label for="need_paspor_dinas">
+                    <input id="need_paspor_dinas" name="need_paspor_dinas" type="checkbox" value="1"<?= (bool) $row[
+                        "need_paspor_dinas"
+                    ]
+                        ? " checked"
+                        : "" ?>>
+                    Need Paspor Dinas
+                </label>
+            </div>
+        <?php else: ?>
+            <div class="form-input">
+                <label>Need Paspor Dinas</label>
+                <div class="input-group">
+                    <input type="text" value="<?= $row["need_paspor_dinas"]
+                        ? "Yes"
+                        : "No" ?>" readonly>
+                </div>
+                <small class="input-hint">Only administrators can change this.</small>
+            </div>
+        <?php endif; ?>
     </div>
     <div class="input-box3">
         <button type="submit" class="btn-submit">Update</button>

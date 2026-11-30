@@ -64,7 +64,7 @@ require __DIR__ . "/../_layouts/header.php";
                         <button type="button" class="btn-detail" onclick="window.location.href='<?= e(
                             $detailUrl,
                         ) ?>'">Details</button>
-                        <?php if (!$answered): ?>
+                        <?php if (!$answered && is_admin()): ?>
                             <button type="button" class="btn-markdone-link" onclick="window.location.href='<?= e(
                                 $markDoneUrl,
                             ) ?>'">Mark Done</button>

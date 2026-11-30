@@ -13,8 +13,7 @@ if ($id === "") {
 $row = (new InboundRequest())->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("Inbound request not found.", BASE_URL . "/inbound");
+    abort_http(404);
 }
 
 page_start("Inbound Request Details");
@@ -94,6 +93,7 @@ page_start("Inbound Request Details");
     <div class="title-container">
         <h3 class="title details-title"><span>Update Status</span></h3>
     </div>
+    <?php if (is_admin()): ?>
     <form method="post" action="<?= e(
         BASE_URL . "/inbound/status",
     ) ?>" enctype="multipart/form-data">
@@ -131,6 +131,9 @@ $row["status"]
             <button type="submit" class="btn-submit">Apply</button>
         </div>
     </form>
+    <?php else: ?>
+        <p class="content-body-thin">Only administrators can update the status.</p>
+    <?php endif; ?>
 </div>
 
 <a href="<?= e(BASE_URL . "/inbound") ?>" class="back">Back to Inbound</a>

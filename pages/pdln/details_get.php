@@ -16,8 +16,7 @@ if ($id === "") {
 $row = (new PDLN())->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("PDLN not found.", BASE_URL . "/pdln");
+    abort_http(404);
 }
 
 $participants = (new PDLNParticipant())->all($id);
@@ -101,7 +100,7 @@ page_start("PDLN Details");
     </div>
 </div>
 
-<?php if (!$isDone): ?>
+<?php if (!$isDone && is_admin()): ?>
     <div class="card">
         <div class="title-container">
             <h3 class="title details-title"><span>Update Status</span></h3>

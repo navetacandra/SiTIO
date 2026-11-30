@@ -16,8 +16,7 @@ $ticket = new Ticket();
 $row = $ticket->find($id);
 
 if ($row === false) {
-    http_response_code(404);
-    fail_page("Ticket not found.", BASE_URL . "/tickets");
+    abort_http(404);
 }
 
 $media = new TicketMedia();
@@ -101,7 +100,7 @@ require __DIR__ . "/../_layouts/header.php";
     <?php endif; ?>
 </div>
 
-<?php if (!$answered): ?>
+<?php if (!$answered && is_admin()): ?>
 <form method="post" action="<?= e(BASE_URL . "/tickets/edit") ?>">
     <input type="hidden" name="id" value="<?= e($id) ?>">
     <input type="hidden" name="mail" value="<?= e($row["mail"]) ?>">

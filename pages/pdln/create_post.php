@@ -24,7 +24,7 @@ $data = [
     "end_date" => trim((string) ($_POST["end_date"] ?? "")),
     "follow_up_plan" => trim((string) ($_POST["follow_up_plan"] ?? "")),
     "created_by" => $creator,
-    "need_paspor_dinas" => isset($_POST["need_paspor_dinas"]),
+    "need_paspor_dinas" => true,
 ];
 
 foreach ($data as $key => $value) {
@@ -39,7 +39,16 @@ if ($data["end_date"] < $data["start_date"]) {
 
 $participantIds = $_POST["participant_id"] ?? [];
 
-if (!is_array($participantIds) || $participantIds === []) {
+if (!is_array($participantIds)) {
+    $participantIds = [];
+}
+
+$participantIds[] = $creator;
+$participantIds = array_values(
+    array_unique(array_filter(array_map("strval", $participantIds))),
+);
+
+if ($participantIds === []) {
     fail_page("At least one participant is required.", $back);
 }
 
