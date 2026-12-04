@@ -5,6 +5,7 @@
 ROLLBACK;
 
 BEGIN;
+DROP TABLE IF EXISTS paspor_dinas;
 DROP TABLE IF EXISTS reports;
 DROP TABLE IF EXISTS pdln_documents;
 DROP TABLE IF EXISTS pdln_participants;
@@ -264,4 +265,65 @@ CREATE TABLE IF NOT EXISTS outbound_requests (
     final_letter TEXT,
     deleted_at TIMESTAMPTZ
 );
+
+CREATE TABLE IF NOT EXISTS paspor_dinas (
+    paspor_dinas_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    pdln_id UUID NOT NULL
+        REFERENCES pdln(pdln_id) ON DELETE CASCADE,
+    user_id UUID NOT NULL
+        REFERENCES users(user_id) ON DELETE CASCADE,
+    type VARCHAR(16) NOT NULL DEFAULT 'create',
+    family_card TEXT,
+    birth_certificate TEXT,
+    latest_school_certificate TEXT,
+    formal_photo TEXT,
+    sk_pns TEXT,
+    status VARCHAR(32) NOT NULL DEFAULT 'waiting_submission',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (pdln_id, user_id)
+);
+
+ALTER TABLE paspor_dinas
+    ADD COLUMN IF NOT EXISTS type VARCHAR(16) NOT NULL DEFAULT 'create';
+
+ALTER TABLE paspor_dinas
+    DROP CONSTRAINT IF EXISTS paspor_dinas_type_check;
+
+ALTER TABLE paspor_dinas
+    ADD CONSTRAINT paspor_dinas_type_check
+    CHECK (type IN ('create', 'exit_permit'));
+
+ALTER TABLE paspor_dinas
+    DROP CONSTRAINT IF EXISTS paspor_dinas_status_check;
+
+UPDATE paspor_dinas
+SET status = CASE status
+    WHEN 'pending' THEN 'waiting_submission'
+    WHEN 'verification' THEN 'on_progress'
+    WHEN 'approved' THEN 'waiting_pickup'
+    WHEN 'rejected' THEN 'cancelled'
+    ELSE status
+END
+WHERE status IN ('pending', 'verification', 'approved', 'rejected');
+
+ALTER TABLE paspor_dinas
+    ALTER COLUMN status SET DEFAULT 'waiting_submission';
+
+ALTER TABLE paspor_dinas
+    ALTER COLUMN status TYPE VARCHAR(32);
+
+ALTER TABLE paspor_dinas
+    ADD CONSTRAINT paspor_dinas_status_check
+    CHECK (status IN (
+        'waiting_submission', 'on_progress', 'waiting_pickup', 'done',
+        'cancelled'
+    ));
+
+ALTER TABLE paspor_dinas
+    ALTER COLUMN family_card DROP NOT NULL,
+    ALTER COLUMN birth_certificate DROP NOT NULL,
+    ALTER COLUMN latest_school_certificate DROP NOT NULL,
+    ALTER COLUMN formal_photo DROP NOT NULL,
+    ALTER COLUMN sk_pns DROP NOT NULL;
 COMMIT;
