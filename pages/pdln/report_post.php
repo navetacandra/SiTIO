@@ -20,6 +20,12 @@ if ($row === false) {
     fail_page("PDLN not found.", BASE_URL . "/pdln");
 }
 
+$user = require_auth();
+
+if (!is_admin() && !(new PDLN())->isInvolved($id, $user["user_id"])) {
+    abort_http(403);
+}
+
 if ((new Report())->findByPdln($id) !== false) {
     fail_page("This PDLN already has a report.", $back);
 }
@@ -55,9 +61,9 @@ try {
     (new Report())->create($id, $followUp, $recommendation, $costUsage, $path);
 } catch (Throwable $e) {
     if ($path !== "") {
-        @unlink(dirname(__DIR__, 2) . "/" . $path);
+        @unlink(storage_path($path));
     }
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/pdln/details?id=" . urlencode($id));

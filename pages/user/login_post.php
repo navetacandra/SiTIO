@@ -18,7 +18,7 @@ $user = new User();
 try {
     $loggedIn = $user->login($identifier, $password);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/login");
+    fail_throwable($e, BASE_URL . "/login");
 }
 
 if ($loggedIn === false) {

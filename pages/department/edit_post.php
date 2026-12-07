@@ -22,7 +22,7 @@ $department = new Department();
 try {
     $department->update($id, $name);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/departments/edit");
+    fail_throwable($e, BASE_URL . "/departments/edit");
 }
 
 redirect("/departments");

@@ -15,6 +15,16 @@ $nullable = static function (string $key): ?string {
     return $value === "" ? null : $value;
 };
 
+$newPassword = (string) ($_POST["password"] ?? "");
+$currentPassword = (string) ($_POST["current_password"] ?? "");
+
+if (
+    $newPassword !== "" &&
+    !(new User())->passwordMatches($user["user_id"], $currentPassword)
+) {
+    fail_page("Current password is incorrect.", $back);
+}
+
 try {
     (new User())->update(
         $user["user_id"],
@@ -29,9 +39,7 @@ try {
         $user["study_program_id"],
         $user["admission_date"],
         true,
-        trim((string) ($_POST["password"] ?? "")) === ""
-            ? null
-            : (string) $_POST["password"],
+        $newPassword === "" ? null : $newPassword,
     );
 
     (new UserLegal())->update(
@@ -44,7 +52,7 @@ try {
         $nullable("paspor"),
     );
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/profile");

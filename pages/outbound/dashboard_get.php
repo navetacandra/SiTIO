@@ -4,7 +4,10 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/OutboundRequest.php";
 
-$rows = (new OutboundRequest())->all();
+$user = require_auth();
+$rows = is_admin()
+    ? (new OutboundRequest())->all()
+    : (new OutboundRequest())->allForUser($user["user_id"]);
 
 page_start("Outbound Requests");
 ?>

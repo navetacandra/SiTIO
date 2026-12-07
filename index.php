@@ -37,6 +37,9 @@ $routes = [
     "/logout" => [
         "POST" => BASE_URL . "/pages/user/logout_post.php",
     ],
+    "/files" => [
+        "GET" => BASE_URL . "/pages/file/serve_get.php",
+    ],
     "/departments" => [
         "GET" => BASE_URL . "/pages/department/dashboard_get.php",
     ],
@@ -173,6 +176,19 @@ $routes = [
     "/outbound/status" => [
         "POST" => BASE_URL . "/pages/outbound/status_post.php",
     ],
+    "/paspor-dinas" => [
+        "GET" => BASE_URL . "/pages/paspor_dinas/dashboard_get.php",
+    ],
+    "/paspor-dinas/create" => [
+        "GET" => BASE_URL . "/pages/paspor_dinas/create_get.php",
+        "POST" => BASE_URL . "/pages/paspor_dinas/create_post.php",
+    ],
+    "/paspor-dinas/details" => [
+        "GET" => BASE_URL . "/pages/paspor_dinas/details_get.php",
+    ],
+    "/paspor-dinas/status" => [
+        "POST" => BASE_URL . "/pages/paspor_dinas/status_post.php",
+    ],
     "/document-types" => [
         "GET" => BASE_URL . "/pages/documenttype/dashboard_get.php",
     ],
@@ -214,13 +230,6 @@ $routes = [
     "/users/delete" => [
         "POST" => BASE_URL . "/pages/user/delete_post.php",
     ],
-    "/user-legal" => [
-        "GET" => BASE_URL . "/pages/userlegal/dashboard_get.php",
-    ],
-    "/user-legal/edit" => [
-        "GET" => BASE_URL . "/pages/userlegal/edit_get.php",
-        "POST" => BASE_URL . "/pages/userlegal/edit_post.php",
-    ],
 ];
 
 $matchedRoute = $routes[$route] ?? null;
@@ -247,13 +256,13 @@ if (!in_array($route, $publicRoutes, true)) {
         "/faq",
         "/document-types",
         "/users",
-        "/user-legal",
     ];
     $adminRoutes = [
         "/pdln/delete",
         "/pdln/status",
         "/inbound/status",
         "/outbound/status",
+        "/paspor-dinas/status",
         "/tickets/edit",
     ];
 

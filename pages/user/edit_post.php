@@ -3,6 +3,7 @@
 require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/User.php";
+require_once __DIR__ . "/../../models/UserLegal.php";
 
 require_post();
 
@@ -79,8 +80,23 @@ try {
         $isActive,
         $password === "" ? null : $password,
     );
+
+    $nullable = static function (string $key): ?string {
+        $value = trim((string) ($_POST[$key] ?? ""));
+        return $value === "" ? null : $value;
+    };
+
+    (new UserLegal())->update(
+        $id,
+        $nullable("nik"),
+        $nullable("nim"),
+        $nullable("nip"),
+        $nullable("paspor_num"),
+        $nullable("ktp"),
+        $nullable("paspor"),
+    );
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/users");

@@ -18,6 +18,12 @@ if ($row === false) {
     abort_http(404);
 }
 
+$user = require_auth();
+
+if (!is_admin() && !(new PDLN())->isInvolved($id, $user["user_id"])) {
+    abort_http(403);
+}
+
 $participants = (new PDLNParticipant())->all($id);
 $documents = (new PDLNDocument())->all($id);
 

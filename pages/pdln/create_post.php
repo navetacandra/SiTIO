@@ -96,9 +96,9 @@ try {
     );
 } catch (Throwable $e) {
     foreach ($savedFiles as $path) {
-        @unlink(dirname(__DIR__, 2) . "/" . $path);
+        @unlink(storage_path($path));
     }
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/pdln/details?id=" . urlencode($pdlnId));

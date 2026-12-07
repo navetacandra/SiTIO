@@ -19,10 +19,16 @@ if ($row === false) {
     abort_http(404);
 }
 
+$user = require_auth();
+
+if (!is_admin() && !(new PDLN())->isInvolved($id, $user["user_id"])) {
+    abort_http(403);
+}
+
 $participants = (new PDLNParticipant())->all($id);
 $documents = (new PDLNDocument())->all($id);
 $report = (new Report())->findByPdln($id);
-$isDone = $row["status"] === "done";
+$nextStatuses = PDLN::TRANSITIONS[$row["status"]] ?? [];
 
 page_start("PDLN Details");
 ?>
@@ -100,7 +106,7 @@ page_start("PDLN Details");
     </div>
 </div>
 
-<?php if (!$isDone && is_admin()): ?>
+<?php if ($nextStatuses !== [] && is_admin()): ?>
     <div class="card">
         <div class="title-container">
             <h3 class="title details-title"><span>Update Status</span></h3>
@@ -112,10 +118,7 @@ page_start("PDLN Details");
                     <label for="status">New Status</label>
                     <div class="input-group">
                         <select id="status" name="status" required>
-                            <?php foreach (
-                                PDLN::EDITABLE_STATUSES
-                                as $status
-                            ): ?>
+                            <?php foreach ($nextStatuses as $status): ?>
                                 <option value="<?= e($status) ?>"<?= $status ===
 $row["status"]
     ? " selected"

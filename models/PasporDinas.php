@@ -33,6 +33,13 @@ final class PasporDinas
         "done",
         "cancelled",
     ];
+    public const TRANSITIONS = [
+        "waiting_submission" => ["on_progress", "cancelled"],
+        "on_progress" => ["waiting_pickup", "cancelled"],
+        "waiting_pickup" => ["done", "cancelled"],
+        "done" => [],
+        "cancelled" => [],
+    ];
 
     private PDO $db;
 
@@ -80,6 +87,51 @@ final class PasporDinas
         );
         $stmt->execute([$pdlnId]);
         return $stmt->fetchAll();
+    }
+
+    public function allForUser(string $userId): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT pd.*, u.full_name, p.activity_name
+            FROM paspor_dinas pd
+            JOIN users u ON u.user_id = pd.user_id
+            JOIN pdln p ON p.pdln_id = pd.pdln_id
+            WHERE pd.user_id = ? AND p.deleted_at IS NULL
+            ORDER BY pd.created_at DESC",
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * PDLN tempat user menjadi participant dan belum punya pengajuan paspor.
+     */
+    public function eligiblePdlns(string $userId): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT p.pdln_id, p.activity_name, p.activity_type,
+                p.dest_country, p.start_date, p.end_date
+            FROM pdln p
+            JOIN pdln_participants pp ON pp.pdln_id = p.pdln_id
+            WHERE pp.user_id = ? AND p.deleted_at IS NULL
+                AND NOT EXISTS (
+                    SELECT 1 FROM paspor_dinas pd
+                    WHERE pd.pdln_id = p.pdln_id AND pd.user_id = ?
+                )
+            ORDER BY p.start_date DESC",
+        );
+        $stmt->execute([$userId, $userId]);
+        return $stmt->fetchAll();
+    }
+
+    public function existsFor(string $pdlnId, string $userId): bool
+    {
+        $stmt = $this->db->prepare(
+            "SELECT 1 FROM paspor_dinas
+            WHERE pdln_id = ? AND user_id = ?",
+        );
+        $stmt->execute([$pdlnId, $userId]);
+        return $stmt->fetchColumn() !== false;
     }
 
     public function create(array $data): string
@@ -135,11 +187,29 @@ final class PasporDinas
         }
 
         $stmt = $this->db->prepare(
+            "SELECT status FROM paspor_dinas WHERE paspor_dinas_id = ?",
+        );
+        $stmt->execute([$id]);
+        $current = $stmt->fetchColumn();
+
+        if ($current === false) {
+            throw new InvalidArgumentException("Paspor Dinas not found.");
+        }
+
+        if (
+            !in_array($status, self::TRANSITIONS[(string) $current] ?? [], true)
+        ) {
+            throw new InvalidArgumentException(
+                "Status cannot change from {$current} to {$status}.",
+            );
+        }
+
+        $stmt = $this->db->prepare(
             "UPDATE paspor_dinas
             SET status = ?, updated_at = NOW()
-            WHERE paspor_dinas_id = ?",
+            WHERE paspor_dinas_id = ? AND status = ?",
         );
-        $stmt->execute([$status, $id]);
+        $stmt->execute([$status, $id, $current]);
         return $stmt->rowCount();
     }
 }

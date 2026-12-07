@@ -280,7 +280,9 @@ final class User
             return false;
         }
 
-        if (session_status() === PHP_SESSION_NONE) {
+        if (function_exists("start_session")) {
+            start_session();
+        } elseif (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
@@ -290,9 +292,26 @@ final class User
         return $this->find($user["user_id"]);
     }
 
+    /**
+     * Cocokkan password yang diketik dengan hash tersimpan.
+     */
+    public function passwordMatches(string $id, string $password): bool
+    {
+        $stmt = $this->db->prepare(
+            "SELECT password FROM users
+            WHERE user_id = ? AND deleted_at IS NULL",
+        );
+        $stmt->execute([$id]);
+        $hash = $stmt->fetchColumn();
+
+        return $hash !== false && password_verify($password, (string) $hash);
+    }
+
     public function logout(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
+        if (function_exists("start_session")) {
+            start_session();
+        } elseif (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 

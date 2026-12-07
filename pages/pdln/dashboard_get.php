@@ -4,7 +4,10 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/PDLN.php";
 
-$rows = (new PDLN())->all();
+$user = require_auth();
+$rows = is_admin()
+    ? (new PDLN())->all()
+    : (new PDLN())->allForUser($user["user_id"]);
 $statusCounts = array_fill_keys(PDLN::STATUSES, 0);
 
 foreach ($rows as $row) {

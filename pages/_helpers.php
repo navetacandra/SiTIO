@@ -4,6 +4,11 @@ if (!defined("BASE_URL")) {
     define("BASE_URL", "/SiTIO");
 }
 
+// File upload disimpan di luar web root agar tidak bisa diakses langsung.
+if (!defined("UPLOAD_ROOT")) {
+    define("UPLOAD_ROOT", dirname(__DIR__, 2) . "/sitio-uploads");
+}
+
 function e(mixed $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, "UTF-8");
@@ -11,8 +16,8 @@ function e(mixed $value): string
 
 /**
  * Ubah path lampiran menjadi URL yang bisa dibuka browser.
- * Path absolut (http://... atau /uploads/...) dipakai apa adanya,
- * path relatif diberi prefix BASE_URL.
+ * Path http(s) dipakai apa adanya; path uploads/ disajikan lewat
+ * route /files yang memeriksa login dan kepemilikan.
  */
 function media_url(string $path): string
 {
@@ -20,9 +25,106 @@ function media_url(string $path): string
         return "";
     }
 
-    return preg_match("~^(https?://|/)~", $path) === 1
-        ? $path
-        : BASE_URL . "/" . ltrim($path, "/");
+    if (preg_match("~^(https?://|/)~", $path) === 1) {
+        return $path;
+    }
+
+    return BASE_URL . "/files?path=" . urlencode(ltrim($path, "/"));
+}
+
+/**
+ * Path fisik file upload. File disimpan di UPLOAD_ROOT, di luar web root.
+ */
+function storage_path(string $path): string
+{
+    $path = str_replace("\\", "/", ltrim($path, "/"));
+
+    if (!str_starts_with($path, "uploads/")) {
+        throw new InvalidArgumentException("Invalid file path.");
+    }
+
+    return UPLOAD_ROOT . "/" . substr($path, strlen("uploads/"));
+}
+
+/**
+ * True bila user berhak membaca file upload pada path tertentu.
+ */
+function can_access_file(string $path, array $user): bool
+{
+    global $conn;
+
+    if (($user["role"] ?? "") === "admin") {
+        return true;
+    }
+
+    $userId = (string) $user["user_id"];
+    $email = (string) $user["email"];
+
+    $queries = [
+        [
+            "SELECT 1 FROM paspor_dinas
+            WHERE user_id = ? AND ? IN (
+                family_card, birth_certificate, latest_school_certificate,
+                formal_photo, sk_pns
+            )",
+            [$userId, $path],
+        ],
+        [
+            "SELECT 1 FROM outbound_requests
+            WHERE user_id = ? AND ? IN (loa_file, final_letter)",
+            [$userId, $path],
+        ],
+        [
+            "SELECT 1 FROM ticket_media tm
+            JOIN tickets t ON t.ticket_id = tm.ticket_id
+            WHERE tm.deleted_at IS NULL AND t.deleted_at IS NULL
+                AND LOWER(t.mail) = LOWER(?) AND tm.path = ?",
+            [$email, $path],
+        ],
+        [
+            "SELECT 1 FROM reports r
+            JOIN pdln p ON p.pdln_id = r.pdln_id
+            WHERE r.file_path = ? AND p.deleted_at IS NULL
+                AND (
+                    p.created_by = ?
+                    OR EXISTS (
+                        SELECT 1 FROM pdln_participants pp
+                        WHERE pp.pdln_id = p.pdln_id AND pp.user_id = ?
+                    )
+                )",
+            [$path, $userId, $userId],
+        ],
+        [
+            "SELECT 1 FROM pdln_documents d
+            JOIN pdln p ON p.pdln_id = d.pdln_id
+            WHERE d.file_path = ? AND p.deleted_at IS NULL
+                AND (
+                    p.created_by = ?
+                    OR EXISTS (
+                        SELECT 1 FROM pdln_participants pp
+                        WHERE pp.pdln_id = p.pdln_id AND pp.user_id = ?
+                    )
+                )",
+            [$path, $userId, $userId],
+        ],
+        // Inbound tidak punya kolom pemilik; cukup user login.
+        [
+            "SELECT 1 FROM inbound_requests
+            WHERE ? IN (loa_file, paspor_file, final_letter)",
+            [$path],
+        ],
+    ];
+
+    foreach ($queries as [$sql, $params]) {
+        $stmt = $conn->prepare($sql);
+        $stmt->execute($params);
+
+        if ($stmt->fetchColumn() !== false) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /**
@@ -50,12 +152,38 @@ function is_pdf(string $path): bool
 
 function current_user_id(): ?string
 {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
+    start_session();
 
     $id = $_SESSION["user_id"] ?? null;
     return is_string($id) && $id !== "" ? $id : null;
+}
+
+/**
+ * Mulai session dengan cookie aman dan idle timeout 2 jam.
+ */
+function start_session(): void
+{
+    if (session_status() !== PHP_SESSION_NONE) {
+        return;
+    }
+
+    session_set_cookie_params([
+        "httponly" => true,
+        "samesite" => "Lax",
+        "secure" => !empty($_SERVER["HTTPS"]),
+        "path" => "/",
+    ]);
+    session_start();
+
+    $timeout = 2 * 60 * 60;
+    $last = (int) ($_SESSION["last_activity"] ?? 0);
+
+    if ($last > 0 && time() - $last > $timeout) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+    }
+
+    $_SESSION["last_activity"] = time();
 }
 
 /**
@@ -169,14 +297,17 @@ function abort_http(int $code): never
 }
 
 /**
- * Simpan satu file upload PDF ke storage. Mengembalikan path relatif.
- * Melempar RuntimeException bila file bukan PDF atau melebihi batas.
+ * Simpan satu file upload dengan whitelist MIME dari fileinfo.
+ * $allowedMimes memetakan MIME ke ekstensi, mis.
+ * ["application/pdf" => "pdf", "image/png" => "png"].
+ * Mengembalikan ["mime", "ext", "path", "absolute"].
  */
-function save_pdf_upload(
+function save_upload(
     array $file,
     string $relativeDir,
     int $maxBytes,
-): string {
+    array $allowedMimes,
+): array {
     if ((int) ($file["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         throw new RuntimeException("Failed to upload file.");
     }
@@ -191,21 +322,46 @@ function save_pdf_upload(
         throw new RuntimeException("Failed to upload file.");
     }
 
-    if (!is_pdf($tmpName)) {
-        throw new RuntimeException("The file must be a PDF file.");
+    $mime = mime_type($tmpName);
+    if ($mime === false || !isset($allowedMimes[$mime])) {
+        throw new RuntimeException("This file type is not allowed.");
     }
 
-    $dir = dirname(__DIR__) . "/" . trim($relativeDir, "/");
+    $relative = trim($relativeDir, "/");
+    if (!str_starts_with($relative, "uploads/")) {
+        throw new RuntimeException("Invalid upload directory.");
+    }
+
+    $dir = UPLOAD_ROOT . "/" . substr($relative, strlen("uploads/"));
     if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
         throw new RuntimeException("Failed to upload file.");
     }
 
-    $fileName = bin2hex(random_bytes(16)) . ".pdf";
-    if (!move_uploaded_file($tmpName, $dir . "/" . $fileName)) {
+    $fileName = bin2hex(random_bytes(16)) . "." . $allowedMimes[$mime];
+    $absolute = $dir . "/" . $fileName;
+    if (!move_uploaded_file($tmpName, $absolute)) {
         throw new RuntimeException("Failed to upload file.");
     }
 
-    return trim($relativeDir, "/") . "/" . $fileName;
+    return [
+        "mime" => $mime,
+        "ext" => $allowedMimes[$mime],
+        "path" => $relative . "/" . $fileName,
+        "absolute" => $absolute,
+    ];
+}
+
+/**
+ * Simpan satu file upload PDF ke storage. Mengembalikan path relatif.
+ */
+function save_pdf_upload(
+    array $file,
+    string $relativeDir,
+    int $maxBytes,
+): string {
+    return save_upload($file, $relativeDir, $maxBytes, [
+        "application/pdf" => "pdf",
+    ])["path"];
 }
 
 function page_start(string $title): void
@@ -230,16 +386,19 @@ function page_end(): void
 
 function status_badge(string $status): string
 {
-    $class = in_array($status, ["approved", "done"], true)
-        ? "approved"
-        : (in_array($status, ["pending", "verification"], true)
-            ? $status
-            : "rejected");
+    $class = match (true) {
+        in_array($status, ["approved", "done", "waiting_pickup"], true)
+            => "approved",
+        in_array($status, ["pending", "waiting_submission"], true) => "pending",
+        in_array($status, ["verification", "on_progress"], true)
+            => "verification",
+        default => "rejected",
+    };
 
     return '<div class="badge ' .
         e($class) .
         '">' .
-        e(ucfirst($status)) .
+        e(ucwords(str_replace("_", " ", $status))) .
         "</div>";
 }
 
@@ -296,6 +455,22 @@ function fail_page(string $message, string $back = ""): never
 
     page_end();
     exit();
+}
+
+/**
+ * Tampilkan pesan validasi; detail teknis (mis. PDOException) hanya di-log.
+ */
+function fail_throwable(Throwable $e, string $back = ""): never
+{
+    if ($e instanceof PDOException) {
+        error_log((string) $e);
+        fail_page(
+            "The request could not be processed. Please try again.",
+            $back,
+        );
+    }
+
+    fail_page($e->getMessage(), $back);
 }
 
 // Tolak akses langsung ke file halaman; semua request harus lewat index.php.

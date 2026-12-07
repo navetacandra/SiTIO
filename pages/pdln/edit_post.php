@@ -19,6 +19,12 @@ if ($current === false) {
     abort_http(404);
 }
 
+$user = require_auth();
+
+if (!is_admin() && !(new PDLN())->isInvolved($id, $user["user_id"])) {
+    abort_http(403);
+}
+
 $data = [
     "activity_type" => trim((string) ($_POST["activity_type"] ?? "")),
     "activity_name" => trim((string) ($_POST["activity_name"] ?? "")),
@@ -46,7 +52,7 @@ if ($data["end_date"] < $data["start_date"]) {
 try {
     (new PDLN())->update($id, $data);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/pdln/details?id=" . urlencode($id));

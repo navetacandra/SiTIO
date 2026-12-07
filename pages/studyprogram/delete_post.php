@@ -17,7 +17,7 @@ $studyProgram = new StudyProgram();
 try {
     $studyProgram->delete($id);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/study-programs");
+    fail_throwable($e, BASE_URL . "/study-programs");
 }
 
 redirect("/study-programs");

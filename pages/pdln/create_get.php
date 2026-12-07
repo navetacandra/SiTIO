@@ -91,19 +91,32 @@ page_start("Create PDLN");
     </div>
 
     <div class="card">
-        <div class="title-container">
-            <h3 class="title">Participants</h3>
-            <p class="subtitle">Search by name or email, then add participants.</p>
+        <div class="between">
+            <div class="title-container">
+                <h3 class="title">Participants</h3>
+                <p class="subtitle">You are added automatically as a participant.</p>
+            </div>
+            <button type="button" class="btn-create" id="participant_open">Add Participant</button>
         </div>
-        <div class="form-input" style="width: min(100%, 420px); margin-left: auto;">
+        <div id="participant_list" class="card2"></div>
+    </div>
+
+    <dialog id="participant_modal" style="width: min(560px, 92vw); border: none; border-radius: 16px; padding: 24px;">
+        <div class="between">
+            <div class="title-container">
+                <h3 class="title">Add Participant</h3>
+                <p class="subtitle">Search by name or email.</p>
+            </div>
+            <button type="button" class="red" id="participant_close">CLOSE</button>
+        </div>
+        <div class="form-input">
             <label for="participant_search">Search User</label>
             <div class="input-group">
                 <input id="participant_search" type="text" placeholder="Filter by name, email" autocomplete="off">
             </div>
         </div>
         <div id="participant_results" class="card2" style="display: none;"></div>
-        <div id="participant_list" class="card2"></div>
-    </div>
+    </dialog>
 
     <div class="card">
         <div class="title-container"><h3 class="title">Documents</h3></div>
@@ -156,8 +169,18 @@ page_start("Create PDLN");
     const participantSearch = document.getElementById('participant_search');
     const participantResults = document.getElementById('participant_results');
     const participantList = document.getElementById('participant_list');
+    const participantModal = document.getElementById('participant_modal');
     const selectedParticipants = new Map();
     let participantTimer;
+
+    document.getElementById('participant_open').addEventListener('click', () => {
+        participantModal.showModal();
+        participantSearch.focus();
+    });
+
+    document.getElementById('participant_close').addEventListener('click', () => {
+        participantModal.close();
+    });
 
     function renderParticipants() {
         participantList.innerHTML = '';
@@ -200,6 +223,7 @@ page_start("Create PDLN");
         participantResults.innerHTML = '';
         participantResults.style.display = 'none';
         participantSearch.value = '';
+        participantModal.close();
     }
 
     participantSearch.addEventListener('input', () => {

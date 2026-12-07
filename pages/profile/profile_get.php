@@ -65,8 +65,13 @@ page_start("Profile");
             ) ?></textarea></div>
         </div>
         <div class="form-input">
+            <label for="current_password">Current Password</label>
+            <div class="input-group"><input id="current_password" name="current_password" type="password" autocomplete="current-password"></div>
+            <small class="input-hint">Required only when changing the password.</small>
+        </div>
+        <div class="form-input">
             <label for="password">New Password</label>
-            <div class="input-group"><input id="password" name="password" type="password"></div>
+            <div class="input-group"><input id="password" name="password" type="password" autocomplete="new-password"></div>
             <small class="input-hint">Leave empty to keep the current password.</small>
         </div>
     </div>

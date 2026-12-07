@@ -1,8 +1,15 @@
 RewriteEngine On
+Options -Indexes
 
 # block direct access to application files
 RewriteRule ^(models|pages)/ - [F,END,NC]
+RewriteRule ^uploads(/|$) - [F,END,NC]
 RewriteRule ^(database\.php|schema\.sql|cleanup\.sql|php\.ini|php_error\.log)$ - [F,END,NC]
+
+# block repo metadata and non-runtime files
+RewriteRule ^\.git(/|$) - [F,END,NC]
+RewriteRule ^design(/|$) - [F,END,NC]
+RewriteRule ^(seed\.sql|README\.md|package(-lock)?\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$ - [F,END,NC]
 
 # block direct acces file system
 # RewriteRule \.(log|ini|php|sql|old)$ - [F,END,NC]

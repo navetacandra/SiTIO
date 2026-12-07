@@ -5,6 +5,7 @@ require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/Department.php";
 require_once __DIR__ . "/../../models/StudyProgram.php";
 require_once __DIR__ . "/../../models/User.php";
+require_once __DIR__ . "/../../models/UserLegal.php";
 
 $id = trim((string) ($_GET["id"] ?? ""));
 
@@ -17,6 +18,8 @@ $row = (new User())->find($id);
 if ($row === false) {
     abort_http(404);
 }
+
+$legal = (new UserLegal())->find($id);
 
 $departments = [];
 $studyPrograms = [];
@@ -157,6 +160,56 @@ $selectedStudyProgram
             <label for="password">New Password</label>
             <div class="input-group"><input id="password" name="password" type="password"></div>
             <small class="input-hint">Leave empty to keep the current password.</small>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="title-container"><h3 class="title">Legal Data</h3></div>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="nik">NIK</label>
+                <div class="input-group"><input id="nik" name="nik" type="text" value="<?= old(
+                    "nik",
+                    $legal === false ? null : $legal["nik"],
+                ) ?>"></div>
+            </div>
+            <div class="form-input">
+                <label for="nim">NIM</label>
+                <div class="input-group"><input id="nim" name="nim" type="text" value="<?= old(
+                    "nim",
+                    $legal === false ? null : $legal["nim"],
+                ) ?>"></div>
+            </div>
+        </div>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="nip">NIP</label>
+                <div class="input-group"><input id="nip" name="nip" type="text" value="<?= old(
+                    "nip",
+                    $legal === false ? null : $legal["nip"],
+                ) ?>"></div>
+            </div>
+            <div class="form-input">
+                <label for="paspor_num">Passport Number</label>
+                <div class="input-group"><input id="paspor_num" name="paspor_num" type="text" value="<?= old(
+                    "paspor_num",
+                    $legal === false ? null : $legal["paspor_num"],
+                ) ?>"></div>
+            </div>
+        </div>
+        <div class="form-input">
+            <label for="ktp">KTP</label>
+            <div class="input-group"><input id="ktp" name="ktp" type="text" value="<?= old(
+                "ktp",
+                $legal === false ? null : $legal["ktp"],
+            ) ?>"></div>
+        </div>
+        <div class="form-input">
+            <label for="paspor">Passport</label>
+            <div class="input-group"><input id="paspor" name="paspor" type="text" value="<?= old(
+                "paspor",
+                $legal === false ? null : $legal["paspor"],
+            ) ?>"></div>
         </div>
     </div>
     <div class="input-box3">

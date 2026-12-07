@@ -27,7 +27,7 @@ $faq = new Faq();
 try {
     $faq->update($id, $question, $answer);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/faqs/edit");
+    fail_throwable($e, BASE_URL . "/faqs/edit");
 }
 
 redirect("/faqs");

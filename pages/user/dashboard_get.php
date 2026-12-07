@@ -51,11 +51,6 @@ page_start("Users");
                                 "/users/edit?id=" .
                                 urlencode($row["user_id"]),
                         ) ?>'">Edit</button>
-                        <button type="button" class="gray" onclick="location.href='<?= e(
-                            BASE_URL .
-                                "/user-legal/edit?user_id=" .
-                                urlencode($row["user_id"]),
-                        ) ?>'">Legal</button>
                         <form method="post" action="<?= e(
                             BASE_URL . "/users/delete",
                         ) ?>" style="display:inline">

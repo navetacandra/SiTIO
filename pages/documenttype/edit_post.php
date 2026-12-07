@@ -23,7 +23,7 @@ $documentType = new DocumentType();
 try {
     $documentType->update($id, $name, $isRequired);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/document-types/edit");
+    fail_throwable($e, BASE_URL . "/document-types/edit");
 }
 
 redirect("/document-types");

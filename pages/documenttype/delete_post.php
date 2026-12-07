@@ -17,7 +17,7 @@ $documentType = new DocumentType();
 try {
     $documentType->delete($id);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/document-types");
+    fail_throwable($e, BASE_URL . "/document-types");
 }
 
 redirect("/document-types");

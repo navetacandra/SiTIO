@@ -18,7 +18,7 @@ if ($id === "") {
 try {
     (new PDLN())->setStatus($id, $status, $spSetneg === "" ? null : $spSetneg);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/pdln/details?id=" . urlencode($id));

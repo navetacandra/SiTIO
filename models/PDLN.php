@@ -37,6 +37,12 @@ final class PDLN
         "approved",
         "rejected",
     ];
+    public const TRANSITIONS = [
+        "pending" => ["verification", "approved", "rejected"],
+        "verification" => ["approved", "rejected"],
+        "approved" => [],
+        "rejected" => ["pending"],
+    ];
 
     private PDO $db;
 
@@ -77,6 +83,53 @@ final class PDLN
         );
         $stmt->execute([$id]);
         return $stmt->fetch();
+    }
+
+    /**
+     * PDLN yang dibuat atau diikuti user (untuk tampilan non-admin).
+     */
+    public function allForUser(string $userId): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT p.pdln_id, p.activity_type, p.activity_name,
+                p.dest_country, p.dest_city, p.dest_institution,
+                p.start_date, p.end_date, p.follow_up_plan, p.status,
+                p.sp_setneg, p.created_by, p.need_paspor_dinas,
+                u.full_name AS creator_name, u.role AS creator_role
+            FROM pdln p
+            JOIN users u ON u.user_id = p.created_by
+            WHERE p.deleted_at IS NULL
+                AND (
+                    p.created_by = ?
+                    OR EXISTS (
+                        SELECT 1 FROM pdln_participants pp
+                        WHERE pp.pdln_id = p.pdln_id AND pp.user_id = ?
+                    )
+                )
+            ORDER BY p.start_date DESC",
+        );
+        $stmt->execute([$userId, $userId]);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * True bila user membuat atau menjadi participant PDLN ini.
+     */
+    public function isInvolved(string $id, string $userId): bool
+    {
+        $stmt = $this->db->prepare(
+            "SELECT 1 FROM pdln p
+            WHERE p.pdln_id = ? AND p.deleted_at IS NULL
+                AND (
+                    p.created_by = ?
+                    OR EXISTS (
+                        SELECT 1 FROM pdln_participants pp
+                        WHERE pp.pdln_id = p.pdln_id AND pp.user_id = ?
+                    )
+                )",
+        );
+        $stmt->execute([$id, $userId, $userId]);
+        return $stmt->fetchColumn() !== false;
     }
 
     public function create(
@@ -183,12 +236,31 @@ final class PDLN
             );
         }
 
+        $currentStmt = $this->db->prepare(
+            "SELECT status FROM pdln
+            WHERE pdln_id = ? AND deleted_at IS NULL",
+        );
+        $currentStmt->execute([$id]);
+        $current = $currentStmt->fetchColumn();
+
+        if ($current === false) {
+            throw new InvalidArgumentException("PDLN not found.");
+        }
+
+        if (
+            !in_array($status, self::TRANSITIONS[(string) $current] ?? [], true)
+        ) {
+            throw new InvalidArgumentException(
+                "Status cannot change from {$current} to {$status}.",
+            );
+        }
+
         $stmt = $this->db->prepare(
             "UPDATE pdln
             SET status = ?, sp_setneg = ?
-            WHERE pdln_id = ? AND deleted_at IS NULL AND status <> 'done'",
+            WHERE pdln_id = ? AND status = ? AND deleted_at IS NULL",
         );
-        $stmt->execute([$status, $spSetneg, $id]);
+        $stmt->execute([$status, $spSetneg, $id, $current]);
         return $stmt->rowCount();
     }
 

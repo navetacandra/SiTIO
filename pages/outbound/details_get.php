@@ -16,6 +16,12 @@ if ($row === false) {
     abort_http(404);
 }
 
+$user = require_auth();
+
+if (!is_admin() && $row["user_id"] !== $user["user_id"]) {
+    abort_http(403);
+}
+
 page_start("Outbound Request Details");
 ?>
 <div class="card3">

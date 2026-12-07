@@ -18,7 +18,7 @@ $documentType = new DocumentType();
 try {
     $documentType->create($name, $isRequired);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/document-types/create");
+    fail_throwable($e, BASE_URL . "/document-types/create");
 }
 
 redirect("/document-types");

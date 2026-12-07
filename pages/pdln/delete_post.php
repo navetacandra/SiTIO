@@ -15,7 +15,7 @@ if ($id === "") {
 try {
     (new PDLN())->delete($id);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/pdln");
+    fail_throwable($e, BASE_URL . "/pdln");
 }
 
 redirect("/pdln");

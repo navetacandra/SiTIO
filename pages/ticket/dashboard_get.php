@@ -4,8 +4,9 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/Ticket.php";
 
+$user = require_auth();
 $ticket = new Ticket();
-$rows = $ticket->all();
+$rows = is_admin() ? $ticket->all() : $ticket->allForMail($user["email"]);
 
 $title = "Tickets";
 $active = "tickets";
