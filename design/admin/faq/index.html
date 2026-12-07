@@ -9,7 +9,19 @@
         />
         <link rel="stylesheet" href="/style.css" />
         <link rel="icon" type="image/png" href="/logo.png" />
-        <title>/admin/faq - SiTIO PNJ</title>
+        <title>FAQ - SiTIO PNJ</title>
+        <style>
+            .faq-actions[data-astro-cid-73buhc74] {
+                white-space: nowrap;
+                align-items: center;
+                gap: 4px;
+                display: flex;
+            }
+            .faq-actions[data-astro-cid-73buhc74]
+                .btn-delete[data-astro-cid-73buhc74] {
+                margin-left: 0;
+            }
+        </style>
     </head>
     <body>
         <link
@@ -302,12 +314,12 @@
                 </div>
             </div>
         </nav>
-        <main id="/admin/dashboard">
-            <div class="container">
-                <div class="between pdln-header">
-                    <div class="title-container">
-                        <h2 class="title">FAQ</h2>
-                        <p class="subtitle">
+        <main id="/admin/dashboard" data-astro-cid-73buhc74>
+            <div class="container" data-astro-cid-73buhc74>
+                <div class="between pdln-header" data-astro-cid-73buhc74>
+                    <div class="title-container" data-astro-cid-73buhc74>
+                        <h2 class="title" data-astro-cid-73buhc74>FAQ</h2>
+                        <p class="subtitle" data-astro-cid-73buhc74>
                             Question and answer are shown to users
                         </p>
                     </div>
@@ -315,135 +327,168 @@
                         type="button"
                         class="btn-create"
                         onclick="window.location.href = '/admin/faq/create'"
+                        data-astro-cid-73buhc74
                     >
                         Create FAQ
                     </button>
                 </div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>QUESTION</th>
-                                <th>ANSWER</th>
-                                <th>UPDATED BY</th>
-                                <th>ACTIONS</th>
+                <div class="table-container" data-astro-cid-73buhc74>
+                    <table data-astro-cid-73buhc74>
+                        <thead data-astro-cid-73buhc74>
+                            <tr data-astro-cid-73buhc74>
+                                <th data-astro-cid-73buhc74>QUESTION</th>
+                                <th data-astro-cid-73buhc74>ANSWER</th>
+                                <th data-astro-cid-73buhc74>UPDATED BY</th>
+                                <th data-astro-cid-73buhc74>ACTIONS</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td>
+                        <tbody data-astro-cid-73buhc74>
+                            <tr data-astro-cid-73buhc74>
+                                <td data-astro-cid-73buhc74>
                                     Apakah pengajuan yang ditolak dapat diajukan
                                     ulang?
                                 </td>
-                                <td>
+                                <td data-astro-cid-73buhc74>
                                     Pengajuan dengan status REVISION dapat
                                     diperbaiki dan diajukan ulang, sedangkan
                                     pengajuan REJECTED harus dibuat baru.
                                 </td>
-                                <td>Siti Aminah</td>
-                                <td>
-                                    <button
-                                        type="button"
-                                        class="gray"
-                                        onclick="
-                                            window.location.href =
-                                                '/admin/faq/edit'
-                                        "
+                                <td data-astro-cid-73buhc74>Siti Aminah</td>
+                                <td data-astro-cid-73buhc74>
+                                    <div
+                                        class="faq-actions"
+                                        data-astro-cid-73buhc74
                                     >
-                                        Edit</button
-                                    ><button
-                                        type="button"
-                                        class="gray"
-                                        onclick="showDelete(1)"
-                                    >
-                                        Delete
-                                    </button>
+                                        <button
+                                            type="button"
+                                            class="btn-edit"
+                                            onclick="
+                                                window.location.href =
+                                                    '/admin/faq/edit'
+                                            "
+                                            data-astro-cid-73buhc74
+                                        >
+                                            Edit</button
+                                        ><button
+                                            type="button"
+                                            class="btn-delete"
+                                            onclick="showDelete(1)"
+                                            data-astro-cid-73buhc74
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
-                            <tr>
-                                <td>
+                            <tr data-astro-cid-73buhc74>
+                                <td data-astro-cid-73buhc74>
                                     Bagaimana cara mengetahui status pengajuan?
                                 </td>
-                                <td>
+                                <td data-astro-cid-73buhc74>
                                     Status pengajuan dapat dilihat pada halaman
                                     detail PDLN atau Outbound. Status akan
                                     berubah sesuai tahapan verifikasi.
                                 </td>
-                                <td>Siti Aminah</td>
-                                <td>
-                                    <button
-                                        type="button"
-                                        class="gray"
-                                        onclick="
-                                            window.location.href =
-                                                '/admin/faq/edit'
-                                        "
+                                <td data-astro-cid-73buhc74>Siti Aminah</td>
+                                <td data-astro-cid-73buhc74>
+                                    <div
+                                        class="faq-actions"
+                                        data-astro-cid-73buhc74
                                     >
-                                        Edit</button
-                                    ><button
-                                        type="button"
-                                        class="gray"
-                                        onclick="showDelete(2)"
-                                    >
-                                        Delete
-                                    </button>
+                                        <button
+                                            type="button"
+                                            class="btn-edit"
+                                            onclick="
+                                                window.location.href =
+                                                    '/admin/faq/edit'
+                                            "
+                                            data-astro-cid-73buhc74
+                                        >
+                                            Edit</button
+                                        ><button
+                                            type="button"
+                                            class="btn-delete"
+                                            onclick="showDelete(2)"
+                                            data-astro-cid-73buhc74
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
-                            <tr>
-                                <td>
+                            <tr data-astro-cid-73buhc74>
+                                <td data-astro-cid-73buhc74>
                                     Apa dokumen yang diperlukan dalam
                                     persyaratan outbound?
                                 </td>
-                                <td>
+                                <td data-astro-cid-73buhc74>
                                     Dokumen wajib meliputi surat permohonan,
                                     surat persetujuan dosen pembimbing, dan
                                     laporan akhir setelah kegiatan selesai.
                                 </td>
-                                <td>Dr. Ahmad Fauzi, M.T.</td>
-                                <td>
-                                    <button
-                                        type="button"
-                                        class="gray"
-                                        onclick="
-                                            window.location.href =
-                                                '/admin/faq/edit'
-                                        "
+                                <td data-astro-cid-73buhc74>
+                                    Dr. Ahmad Fauzi, M.T.
+                                </td>
+                                <td data-astro-cid-73buhc74>
+                                    <div
+                                        class="faq-actions"
+                                        data-astro-cid-73buhc74
                                     >
-                                        Edit</button
-                                    ><button
-                                        type="button"
-                                        class="gray"
-                                        onclick="showDelete(3)"
-                                    >
-                                        Delete
-                                    </button>
+                                        <button
+                                            type="button"
+                                            class="btn-edit"
+                                            onclick="
+                                                window.location.href =
+                                                    '/admin/faq/edit'
+                                            "
+                                            data-astro-cid-73buhc74
+                                        >
+                                            Edit</button
+                                        ><button
+                                            type="button"
+                                            class="btn-delete"
+                                            onclick="showDelete(3)"
+                                            data-astro-cid-73buhc74
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
-                            <tr>
-                                <td>Apa itu SiTIO?</td>
-                                <td>
+                            <tr data-astro-cid-73buhc74>
+                                <td data-astro-cid-73buhc74>Apa itu SiTIO?</td>
+                                <td data-astro-cid-73buhc74>
                                     SiTIO adalah sistem informasi terintegrasi
                                     untuk pengelolaan kegiatan internasional
                                     mahasiswa dan dosen.
                                 </td>
-                                <td>Dr. Ahmad Fauzi, M.T.</td>
-                                <td>
-                                    <button
-                                        type="button"
-                                        class="gray"
-                                        onclick="
-                                            window.location.href =
-                                                '/admin/faq/edit'
-                                        "
+                                <td data-astro-cid-73buhc74>
+                                    Dr. Ahmad Fauzi, M.T.
+                                </td>
+                                <td data-astro-cid-73buhc74>
+                                    <div
+                                        class="faq-actions"
+                                        data-astro-cid-73buhc74
                                     >
-                                        Edit</button
-                                    ><button
-                                        type="button"
-                                        class="gray"
-                                        onclick="showDelete(4)"
-                                    >
-                                        Delete
-                                    </button>
+                                        <button
+                                            type="button"
+                                            class="btn-edit"
+                                            onclick="
+                                                window.location.href =
+                                                    '/admin/faq/edit'
+                                            "
+                                            data-astro-cid-73buhc74
+                                        >
+                                            Edit</button
+                                        ><button
+                                            type="button"
+                                            class="btn-delete"
+                                            onclick="showDelete(4)"
+                                            data-astro-cid-73buhc74
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         </tbody>

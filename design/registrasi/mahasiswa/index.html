@@ -12,46 +12,19 @@
         <title>Registrasi Mahasiswa - SiTIO PNJ</title>
     </head>
     <body>
-        <nav>
-            <label for="aside-toggler"
-                ><svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="burger-menu"
-                >
-                    <path d="M4 5h16"></path>
-                    <path d="M4 12h16"></path>
-                    <path d="M4 19h16"></path></svg
-            ></label>
-            <div class="user-info">
-                <label for="user-action"
-                    ><div class="initial">U</div>
-                    <p>User</p></label
-                >
-                <div class="user-action">
-                    <input
-                        type="checkbox"
-                        id="user-action"
-                        style="display: none"
-                    /><a
-                        href="#"
-                        onclick="window.location.href = '/admin/profile'"
-                        >Profile</a
-                    ><a href="#">Logout</a>
+        <div class="registrasi-wrapper">
+            <div class="registrasi-brand">
+                <img src="/logo.png" alt="Logo PNJ" />
+                <div class="brand-info">
+                    <span class="brand-title">SiTIO PNJ</span
+                    ><span class="brand-subtitle"
+                        >Sistem Terpusat International Office</span
+                    >
                 </div>
             </div>
-        </nav>
-        <main id="/admin/dashboard">
-            <div class="container">
-                <div class="title-container">
-                    <h1 class="title">Registrasi Mahasiswa</h1>
-                </div>
-                <div class="card">
+            <div class="registrasi-card">
+                <h1 class="register-title">Register Mahasiswa</h1>
+                <form id="registrasiForm" method="POST">
                     <div class="title-container">
                         <h3 class="title">Personal Details</h3>
                     </div>
@@ -150,7 +123,7 @@
                             <div class="input-group">
                                 <input
                                     type="text"
-                                    placeholder="Enter your birthpalce"
+                                    placeholder="Enter your birthplace"
                                     id="birth-place"
                                     name="birth-place"
                                     style
@@ -210,7 +183,7 @@
                             </div>
                         </div>
                         <div class="form-input">
-                            <label for="phone"
+                            <label for="admission_date"
                                 >Admission date<small class="required-mark"
                                     >*</small
                                 ></label
@@ -219,8 +192,8 @@
                                 <input
                                     type="date"
                                     placeholder
-                                    id="phone"
-                                    name="phone"
+                                    id="admission_date"
+                                    name="admission_date"
                                     style
                                     required
                                 />
@@ -281,14 +254,14 @@
                     <div class="input-box3">
                         <button
                             type="button"
-                            class="btn-submit"
-                            onclick="document.location = 'login'"
+                            class="btn-registrasi"
+                            onclick="document.location = '/user/dashboard'"
                         >
-                            Save Changes
-                        </button>
+                            Save Changes</button
+                        ><a href="/login" class="back">Cancel</a>
                     </div>
-                </div>
+                </form>
             </div>
-        </main>
+        </div>
     </body>
 </html>
