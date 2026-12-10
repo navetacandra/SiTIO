@@ -32,5 +32,5 @@ $link = static fn(string $key): string => $active === $key ||
         ? "/components/sidebar.php"
         : "/components/sidebar_user.php"); ?>
 <?php require __DIR__ . "/components/navbar.php"; ?>
-<main id="dashboard">
+<main<?= $active === "dashboard" ? ' id="dashboard"' : "" ?>>
     <div class="container">

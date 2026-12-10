@@ -31,7 +31,6 @@ final class PDLNDocument
             JOIN document_types t
                 ON t.document_type_id = d.document_type_id
             WHERE d.pdln_id = ? AND d.deleted_at IS NULL
-                AND t.deleted_at IS NULL
             ORDER BY t.document_type_name",
         );
         $stmt->execute([$pdlnId]);

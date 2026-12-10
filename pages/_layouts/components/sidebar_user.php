@@ -1,13 +1,13 @@
 <aside>
     <input type="checkbox" id="aside-toggler" style="display: none;">
     <label for="aside-toggler"><span class="close">&times;</span></label>
-    <div class="brand">
+    <a href="<?= e(BASE_URL . "/") ?>" class="brand" style="text-decoration: none; color: inherit;">
         <img src="<?= e(BASE_URL . "/logo.png") ?>" alt="SiTIO Icon">
         <div class="brand-text">
             <span>SiTIO PNJ</span>
             <span>Sistem Terpusat International Office</span>
         </div>
-    </div>
+    </a>
     <div class="menu">
         <span class="menu-title">Menu</span>
         <a href="<?= e(BASE_URL . "/dashboard") ?>" class="<?= $link(

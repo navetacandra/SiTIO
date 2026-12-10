@@ -8,6 +8,8 @@
  *     name VARCHAR(255) NOT NULL,
  *     birth_date DATE NOT NULL,
  *     birth_location VARCHAR(128) NOT NULL,
+ *     gender VARCHAR(32),
+ *     nationality VARCHAR(128),
  *     residential_address TEXT NOT NULL,
  *     dest_address TEXT NOT NULL,
  *     paspor_num VARCHAR(32) NOT NULL,
@@ -28,6 +30,7 @@ final class InboundRequest
 {
     public const STATUSES = ["pending", "verification", "approved", "rejected"];
     public const LETTER_TYPES = ["warranty", "exchange"];
+    public const GENDERS = ["Laki - laki", "Perempuan"];
 
     private PDO $db;
 
@@ -42,7 +45,8 @@ final class InboundRequest
         return $this->db
             ->query(
                 "SELECT i.inbound_request_id, i.email, i.name, i.birth_date,
-                    i.birth_location, i.residential_address, i.dest_address,
+                    i.birth_location, i.gender, i.nationality,
+                    i.residential_address, i.dest_address,
                     i.paspor_num, i.paspor_exp, i.letter_type, i.program_id,
                     i.status, i.loa_file, i.paspor_file, i.final_letter,
                     p.program_name
@@ -54,11 +58,30 @@ final class InboundRequest
             ->fetchAll();
     }
 
+    public function allByEmail(string $email): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT i.inbound_request_id, i.email, i.name, i.birth_date,
+                i.birth_location, i.gender, i.nationality,
+                i.residential_address, i.dest_address,
+                i.paspor_num, i.paspor_exp, i.letter_type, i.program_id,
+                i.status, i.loa_file, i.paspor_file, i.final_letter,
+                p.program_name
+            FROM inbound_requests i
+            JOIN programs p ON p.program_id = i.program_id
+            WHERE i.deleted_at IS NULL AND LOWER(i.email) = LOWER(?)
+            ORDER BY i.name",
+        );
+        $stmt->execute([$email]);
+        return $stmt->fetchAll();
+    }
+
     public function find(string $id): array|false
     {
         $stmt = $this->db->prepare(
             "SELECT i.inbound_request_id, i.email, i.name, i.birth_date,
-                i.birth_location, i.residential_address, i.dest_address,
+                i.birth_location, i.gender, i.nationality,
+                i.residential_address, i.dest_address,
                 i.paspor_num, i.paspor_exp, i.letter_type, i.program_id,
                 i.status, i.loa_file, i.paspor_file, i.final_letter,
                 p.program_name
@@ -74,10 +97,10 @@ final class InboundRequest
     {
         $stmt = $this->db->prepare(
             "INSERT INTO inbound_requests
-                (email, name, birth_date, birth_location, residential_address,
-                    dest_address, paspor_num, paspor_exp, letter_type,
-                    program_id, loa_file, paspor_file)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (email, name, birth_date, birth_location, gender, nationality,
+                    residential_address, dest_address, paspor_num, paspor_exp,
+                    letter_type, program_id, loa_file, paspor_file)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING inbound_request_id",
         );
         $stmt->execute([
@@ -85,6 +108,8 @@ final class InboundRequest
             $data["name"],
             $data["birth_date"],
             $data["birth_location"],
+            $data["gender"] ?? null,
+            $data["nationality"] ?? null,
             $data["residential_address"],
             $data["dest_address"],
             $data["paspor_num"],

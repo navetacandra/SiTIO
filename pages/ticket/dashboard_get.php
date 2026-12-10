@@ -4,8 +4,11 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/Ticket.php";
 
+$currentUser = require_auth();
 $ticket = new Ticket();
-$rows = $ticket->all();
+$rows = is_admin()
+    ? $ticket->all()
+    : $ticket->allByMail((string) $currentUser["email"]);
 
 $title = "Tickets";
 $active = "tickets";
@@ -14,7 +17,7 @@ require __DIR__ . "/../_layouts/header.php";
 
 <div class="between pdln-header">
     <div class="title-container">
-        <h2 class="title">Tickets</h2>
+        <h2 class="title">Support Tickets</h2>
         <p class="subtitle">Manage tickets for support and enquiries</p>
     </div>
     <button type="button" class="btn-create" onclick="window.location.href='<?= e(
@@ -27,8 +30,8 @@ require __DIR__ . "/../_layouts/header.php";
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Email</th>
                 <th>Question</th>
+                <th>Email</th>
                 <th>Status</th>
                 <th>Action</th>
             </tr>
@@ -50,22 +53,21 @@ require __DIR__ . "/../_layouts/header.php";
                 ?>
                 <tr>
                     <td>#<?= e(substr($ticketId, 0, 8)) ?></td>
-                    <td><?= e($row["mail"]) ?></td>
                     <td><?= e($row["question"]) ?></td>
+                    <td><?= e($row["mail"]) ?></td>
                     <td>
-                        <div class="badge ticket-status <?= $answered
-                            ? "done"
+                        <span class="badge <?= $answered
+                            ? "approved"
                             : "pending" ?>"><?= $answered
     ? "Done"
-    : "Pending" ?>
-                        </div>
+    : "Pending" ?></span>
                     </td>
                     <td>
                         <button type="button" class="btn-detail" onclick="window.location.href='<?= e(
                             $detailUrl,
                         ) ?>'">Details</button>
                         <?php if (!$answered && is_admin()): ?>
-                            <button type="button" class="btn-markdone-link" onclick="window.location.href='<?= e(
+                            <button type="button" class="btn-markdone" onclick="window.location.href='<?= e(
                                 $markDoneUrl,
                             ) ?>'">Mark Done</button>
                         <?php endif; ?>

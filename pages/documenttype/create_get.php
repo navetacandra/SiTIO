@@ -6,11 +6,11 @@ $isRequiredChecked = isset($_POST["is_required"]);
 
 page_start("Create Document Type");
 ?>
-<div class="title-container">
-    <h2 class="title">Create Document Type</h2>
-</div>
 <form method="post" action="<?= e(BASE_URL . "/document-types/create") ?>">
     <div class="card">
+        <div class="title-container">
+            <h3 class="title">Create Document Type</h3>
+        </div>
         <div class="form-input">
             <label for="name">Name<small class="required-mark">*</small></label>
             <div class="input-group">
@@ -20,11 +20,11 @@ page_start("Create Document Type");
             </div>
         </div>
         <div class="form-input">
-            <label for="is_required">
+            <label for="is_required" class="form-checkbox">
                 <input id="is_required" name="is_required" type="checkbox" value="1"<?= $isRequiredChecked
                     ? " checked"
                     : "" ?>>
-                Required
+                <span>Required</span>
             </label>
         </div>
     </div>

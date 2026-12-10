@@ -5,6 +5,7 @@ require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/PDLN.php";
 
 require_post();
+$currentUser = require_auth();
 
 $id = trim((string) ($_POST["id"] ?? ""));
 $back = BASE_URL . "/pdln/edit?id=" . urlencode($id);
@@ -13,10 +14,18 @@ if ($id === "") {
     fail_page("PDLN ID is required.", BASE_URL . "/pdln");
 }
 
-$current = (new PDLN())->find($id);
+$model = new PDLN();
+$current = $model->find($id);
 
 if ($current === false) {
     abort_http(404);
+}
+
+if (
+    !is_admin() &&
+    !$model->hasAccess($id, (string) $currentUser["user_id"])
+) {
+    abort_http(403);
 }
 
 $data = [

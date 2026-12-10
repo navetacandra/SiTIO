@@ -13,6 +13,10 @@ if ($departmentId === "") {
     fail_page("Department is required.", BASE_URL . "/study-programs/create");
 }
 
+if ($name === "") {
+    fail_page("Name is required.", BASE_URL . "/study-programs/create");
+}
+
 $studyProgram = new StudyProgram();
 
 try {

@@ -60,7 +60,7 @@ require __DIR__ . "/../_layouts/header.php";
 <div class="between pdln-header">
     <div class="title-container">
         <h2 class="title">FAQ</h2>
-        <p class="subtitle">Frequently Asked Questions</p>
+        <p class="subtitle">Question and answer are shown to users</p>
     </div>
     <button type="button" class="btn-create" onclick="window.location.href='<?= e(
         BASE_URL . "/faqs/create",
@@ -73,7 +73,7 @@ require __DIR__ . "/../_layouts/header.php";
             <tr>
                 <th style="width: 30%;">Question</th>
                 <th>Answer</th>
-                <th style="width: 140px;">Action</th>
+                <th style="white-space: nowrap;">Action</th>
             </tr>
         </thead>
         <tbody>
@@ -86,13 +86,15 @@ require __DIR__ . "/../_layouts/header.php";
                 <tr>
                     <td><?= e($row["question"]) ?></td>
                     <td><?= nl2br(e($row["answer"])) ?></td>
-                    <td>
-                        <button type="button" class="btn-edit" onclick="window.location.href='<?= e(
-                            BASE_URL . "/faqs/edit?id=" . $row["faq_id"],
-                        ) ?>'">Edit</button>
-                        <button type="button" class="btn-delete" onclick="showDelete('<?= e(
-                            $row["faq_id"],
-                        ) ?>')">Delete</button>
+                    <td style="white-space: nowrap;">
+                        <div class="table-actions">
+                            <button type="button" class="btn-edit" onclick="window.location.href='<?= e(
+                                BASE_URL . "/faqs/edit?id=" . $row["faq_id"],
+                            ) ?>'">Edit</button>
+                            <button type="button" class="btn-delete" onclick="showDelete('<?= e(
+                                $row["faq_id"],
+                            ) ?>')">Delete</button>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>

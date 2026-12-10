@@ -28,10 +28,12 @@ final class UserLegal
     {
         return $this->db
             ->query(
-                "SELECT user_id, nik, nim, nip, paspor_num, ktp, paspor
-                FROM user_legal
-                WHERE deleted_at IS NULL
-                ORDER BY user_id",
+                "SELECT ul.user_id, ul.nik, ul.nim, ul.nip, ul.paspor_num,
+                    ul.ktp, ul.paspor, u.full_name, u.email
+                FROM user_legal ul
+                LEFT JOIN users u ON u.user_id = ul.user_id
+                WHERE ul.deleted_at IS NULL
+                ORDER BY COALESCE(u.full_name, ul.user_id::text)",
             )
             ->fetchAll();
     }
@@ -39,9 +41,11 @@ final class UserLegal
     public function find(string $userId): array|false
     {
         $stmt = $this->db->prepare(
-            "SELECT user_id, nik, nim, nip, paspor_num, ktp, paspor
-            FROM user_legal
-            WHERE user_id = ? AND deleted_at IS NULL",
+            "SELECT ul.user_id, ul.nik, ul.nim, ul.nip, ul.paspor_num,
+                ul.ktp, ul.paspor, u.full_name, u.email
+            FROM user_legal ul
+            LEFT JOIN users u ON u.user_id = ul.user_id
+            WHERE ul.user_id = ? AND ul.deleted_at IS NULL",
         );
         $stmt->execute([$userId]);
         return $stmt->fetch();

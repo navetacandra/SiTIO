@@ -4,7 +4,11 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/PDLN.php";
 
-$rows = (new PDLN())->all();
+$currentUser = require_auth();
+$model = new PDLN();
+$rows = is_admin()
+    ? $model->all()
+    : $model->allByUser((string) $currentUser["user_id"]);
 $statusCounts = array_fill_keys(PDLN::STATUSES, 0);
 
 foreach ($rows as $row) {
@@ -23,14 +27,16 @@ page_start("PDLN");
     ) ?>'">Create PDLN</button>
 </div>
 
-<div class="card-list">
-    <?php foreach ($statusCounts as $status => $count): ?>
-        <div class="card">
-            <h3 class="card-title"><?= e(ucfirst($status)) ?></h3>
-            <p class="card-content"><?= e($count) ?></p>
-        </div>
-    <?php endforeach; ?>
-</div>
+<?php if (is_admin()): ?>
+    <div class="card-list">
+        <?php foreach ($statusCounts as $status => $count): ?>
+            <div class="card">
+                <h3 class="card-title"><?= e(ucfirst($status)) ?></h3>
+                <p class="card-content"><?= e($count) ?></p>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 
 <div class="table-container">
     <table>
@@ -55,7 +61,7 @@ page_start("PDLN");
                     <td>
                         <?= e($row["activity_name"]) ?>
                         <div style="opacity: .65"><?= e(
-                            $row["activity_type"],
+                            strtoupper($row["activity_type"]),
                         ) ?></div>
                     </td>
                     <td>
@@ -64,17 +70,13 @@ page_start("PDLN");
                             strtoupper($row["creator_role"]),
                         ) ?></div>
                     </td>
-                    <td><?= e(
-                        $row["dest_institution"] .
-                            ", " .
-                            $row["dest_city"] .
-                            ", " .
-                            $row["dest_country"],
-                    ) ?></td>
+                    <td><?= e($row["dest_institution"]) ?>,<br><?= e(
+    $row["dest_city"] . ", " . $row["dest_country"],
+) ?></td>
                     <td><?= date_display($row["start_date"]) ?></td>
                     <td><?= status_badge($row["status"]) ?></td>
                     <td>
-                        <button type="button" class="gray" onclick="location.href='<?= e(
+                        <button type="button" class="btn-detail" onclick="location.href='<?= e(
                             BASE_URL .
                                 "/pdln/details?id=" .
                                 urlencode($row["pdln_id"]),

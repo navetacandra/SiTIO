@@ -5,6 +5,7 @@ require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/Ticket.php";
 require_once __DIR__ . "/../../models/TicketMedia.php";
 
+$currentUser = require_auth();
 $id = trim((string) ($_GET["id"] ?? ""));
 $focusAnswer = ($_GET["focus"] ?? "") === "answer";
 
@@ -17,6 +18,14 @@ $row = $ticket->find($id);
 
 if ($row === false) {
     abort_http(404);
+}
+
+if (
+    !is_admin() &&
+    strtolower((string) $row["mail"]) !==
+        strtolower((string) $currentUser["email"])
+) {
+    abort_http(403);
 }
 
 $media = new TicketMedia();
@@ -35,8 +44,8 @@ require __DIR__ . "/../_layouts/header.php";
             <span>Tiket #<?= e(
                 substr((string) $row["ticket_id"], 0, 8),
             ) ?></span>
-            <span class="badge ticket-status <?= $answered
-                ? "done"
+            <span class="badge <?= $answered
+                ? "approved"
                 : "pending" ?>"><?= $answered ? "Done" : "Pending" ?></span>
         </h3>
         <p class="subtitle2"><?= e($row["mail"]) ?></p>
@@ -84,14 +93,15 @@ require __DIR__ . "/../_layouts/header.php";
             <?php foreach ($attachments as $attachment): ?>
                 <?php $path = (string) $attachment["path"]; ?>
                 <p>
-                    <a href="<?= e(
+                    <a class="content-file" href="<?= e(
                         media_url($path),
-                    ) ?>" target="_blank" rel="noopener"><?= e(
-    basename($path),
-) ?></a>
+                    ) ?>" target="_blank" rel="noopener">
+                        <?= file_icon_svg() ?>
+                        <span><?= e(basename($path)) ?></span>
+                    </a>
                     <span class="badge <?= $attachment["type"] === "pdf"
                         ? "mandatory"
-                        : "verification" ?>"><?= e(
+                        : "verification" ?>" style="margin-left: 8px;"><?= e(
     $attachment["type"],
 ) ?></span>
                 </p>
@@ -127,8 +137,8 @@ require __DIR__ . "/../_layouts/header.php";
 </form>
 <?php endif; ?>
 
-<a href="<?= e(
-    BASE_URL . "/tickets",
-) ?>" class="btn-markdone">Back to Tickets</a>
+<div class="back-row">
+    <a href="<?= e(BASE_URL . "/tickets") ?>" class="back">Back to Tickets</a>
+</div>
 
 <?php require __DIR__ . "/../_layouts/footer.php"; ?>

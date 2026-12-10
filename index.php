@@ -19,13 +19,39 @@ if (str_starts_with($route, "/inbound-programs")) {
     $programType = "outbound";
 }
 
+$registerRole = match ($route) {
+    "/register/mahasiswa" => "mahasiswa",
+    "/register/dosen" => "dosen",
+    "/register/struktural" => "struktural",
+    default => null,
+};
+
 $routes = [
     "/" => [
-        "GET" => BASE_URL . "/pages/user/login_get.php",
+        "GET" => BASE_URL . "/pages/landing/landing_get.php",
+    ],
+    "/landing" => [
+        "GET" => BASE_URL . "/pages/landing/landing_get.php",
     ],
     "/login" => [
         "GET" => BASE_URL . "/pages/user/login_get.php",
         "POST" => BASE_URL . "/pages/user/login_post.php",
+    ],
+    "/register" => [
+        "GET" => BASE_URL . "/pages/user/register_get.php",
+        "POST" => BASE_URL . "/pages/user/register_post.php",
+    ],
+    "/register/mahasiswa" => [
+        "GET" => BASE_URL . "/pages/user/register_get.php",
+        "POST" => BASE_URL . "/pages/user/register_post.php",
+    ],
+    "/register/dosen" => [
+        "GET" => BASE_URL . "/pages/user/register_get.php",
+        "POST" => BASE_URL . "/pages/user/register_post.php",
+    ],
+    "/register/struktural" => [
+        "GET" => BASE_URL . "/pages/user/register_get.php",
+        "POST" => BASE_URL . "/pages/user/register_post.php",
     ],
     "/dashboard" => [
         "GET" => BASE_URL . "/pages/dashboard/dashboard_get.php",
@@ -147,6 +173,14 @@ $routes = [
     "/pdln/user-search" => [
         "GET" => BASE_URL . "/pages/pdln/user_search_get.php",
     ],
+    "/pdln/invite" => [
+        "GET" => BASE_URL . "/pages/pdln/invite_get.php",
+        "POST" => BASE_URL . "/pages/pdln/invite_post.php",
+    ],
+    "/pdln/generate-doc" => [
+        "GET" => BASE_URL . "/pages/pdln/generate_doc_post.php",
+        "POST" => BASE_URL . "/pages/pdln/generate_doc_post.php",
+    ],
     "/inbound" => [
         "GET" => BASE_URL . "/pages/inbound/dashboard_get.php",
     ],
@@ -160,6 +194,10 @@ $routes = [
     "/inbound/status" => [
         "POST" => BASE_URL . "/pages/inbound/status_post.php",
     ],
+    "/inbound/generate-doc" => [
+        "GET" => BASE_URL . "/pages/inbound/generate_doc_post.php",
+        "POST" => BASE_URL . "/pages/inbound/generate_doc_post.php",
+    ],
     "/outbound" => [
         "GET" => BASE_URL . "/pages/outbound/dashboard_get.php",
     ],
@@ -172,6 +210,10 @@ $routes = [
     ],
     "/outbound/status" => [
         "POST" => BASE_URL . "/pages/outbound/status_post.php",
+    ],
+    "/outbound/generate-doc" => [
+        "GET" => BASE_URL . "/pages/outbound/generate_doc_post.php",
+        "POST" => BASE_URL . "/pages/outbound/generate_doc_post.php",
     ],
     "/document-types" => [
         "GET" => BASE_URL . "/pages/documenttype/dashboard_get.php",
@@ -207,19 +249,18 @@ $routes = [
         "GET" => BASE_URL . "/pages/user/create_get.php",
         "POST" => BASE_URL . "/pages/user/create_post.php",
     ],
+    "/users/details" => [
+        "GET" => BASE_URL . "/pages/user/details_get.php",
+    ],
+    "/users/legal" => [
+        "POST" => BASE_URL . "/pages/user/legal_post.php",
+    ],
     "/users/edit" => [
         "GET" => BASE_URL . "/pages/user/edit_get.php",
         "POST" => BASE_URL . "/pages/user/edit_post.php",
     ],
     "/users/delete" => [
         "POST" => BASE_URL . "/pages/user/delete_post.php",
-    ],
-    "/user-legal" => [
-        "GET" => BASE_URL . "/pages/userlegal/dashboard_get.php",
-    ],
-    "/user-legal/edit" => [
-        "GET" => BASE_URL . "/pages/userlegal/edit_get.php",
-        "POST" => BASE_URL . "/pages/userlegal/edit_post.php",
     ],
 ];
 
@@ -233,7 +274,17 @@ if (!isset($matchedRoute[$method])) {
     abort_http(405);
 }
 
-$publicRoutes = ["/", "/login", "/logout"];
+$publicRoutes = [
+    "/",
+    "/landing",
+    "/login",
+    "/logout",
+    "/register",
+    "/register/mahasiswa",
+    "/register/dosen",
+    "/register/struktural",
+    "/pdln/invite",
+];
 
 if (!in_array($route, $publicRoutes, true)) {
     require_auth();
@@ -247,7 +298,6 @@ if (!in_array($route, $publicRoutes, true)) {
         "/faq",
         "/document-types",
         "/users",
-        "/user-legal",
     ];
     $adminRoutes = [
         "/pdln/delete",

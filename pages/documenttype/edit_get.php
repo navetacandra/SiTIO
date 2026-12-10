@@ -23,40 +23,40 @@ $isRequiredChecked =
 
 page_start("Edit Document Type");
 ?>
-<div class="title-container">
-    <h2 class="title">Edit Document Type</h2>
-</div>
 <form method="post" action="<?= e(BASE_URL . "/document-types/edit") ?>">
     <input type="hidden" name="id" value="<?= e($id) ?>">
     <div class="card">
+        <div class="title-container">
+            <h3 class="title">Edit Document Type</h3>
+        </div>
         <div class="form-input">
             <label for="name">Name<small class="required-mark">*</small></label>
             <div class="input-group">
-                <input id="name" name="name" type="text" value="<?= old(
+                <input id="name" name="name" type="text" placeholder="Name of the document" value="<?= old(
                     "name",
                     $row["document_type_name"],
                 ) ?>" required>
             </div>
         </div>
         <div class="form-input">
-            <label>Code</label>
+            <label for="code">Code</label>
             <div class="input-group">
-                <input type="text" value="<?= e(
+                <input id="code" type="text" value="<?= e(
                     $row["document_type_code"],
                 ) ?>" readonly>
             </div>
         </div>
         <div class="form-input">
-            <label for="is_required">
+            <label for="is_required" class="form-checkbox">
                 <input id="is_required" name="is_required" type="checkbox" value="1"<?= $isRequiredChecked
                     ? " checked"
                     : "" ?>>
-                Required
+                <span>Required</span>
             </label>
         </div>
     </div>
     <div class="input-box3">
-        <button type="submit" class="btn-submit">Update</button>
+        <button type="submit" class="btn-submit">Update Document Type</button>
         <a href="<?= e(BASE_URL . "/document-types") ?>" class="back">Cancel</a>
     </div>
 </form>

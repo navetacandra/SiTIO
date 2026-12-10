@@ -4,10 +4,56 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/User.php";
 
+$currentUser = require_auth();
 $rows = (new User())->all();
 
 page_start("Users");
 ?>
+<script>
+    function showDelete(id) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete',
+            confirmButtonColor: 'var(--red)',
+            html: `
+                <form method="POST" action="<?= e(
+                    BASE_URL . "/users/delete",
+                ) ?>" id="delete-form" style="display: none;">
+                    <input type="hidden" name="id" value="${id}">
+                </form>
+            `,
+            preConfirm: () => {
+                sessionStorage.setItem('deleteSuccess', 'true');
+                document.querySelector('#delete-form').submit();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (sessionStorage.getItem('deleteSuccess') === 'true') {
+            sessionStorage.removeItem('deleteSuccess');
+
+            Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.onmouseenter = Swal.stopTimer;
+                    toast.onmouseleave = Swal.resumeTimer;
+                }
+            }).fire({
+                icon: 'success',
+                title: 'Deleted successfully'
+            });
+        }
+    });
+</script>
+
 <div class="between pdln-header">
     <div class="title-container">
         <h2 class="title">Users</h2>
@@ -41,29 +87,31 @@ page_start("Users");
                     <td><?= e($row["full_name"]) ?></td>
                     <td><?= e($row["email"]) ?></td>
                     <td><?= e($row["phone"]) ?></td>
-                    <td><?= e($row["role"]) ?></td>
+                    <td><?= e(ucfirst($row["role"])) ?></td>
                     <td><?= $row["is_active"]
-                        ? '<div class="badge approved">Active</div>'
-                        : '<div class="badge rejected">Inactive</div>' ?></td>
-                    <td>
-                        <button type="button" class="yellow" onclick="location.href='<?= e(
-                            BASE_URL .
-                                "/users/edit?id=" .
-                                urlencode($row["user_id"]),
-                        ) ?>'">Edit</button>
-                        <button type="button" class="gray" onclick="location.href='<?= e(
-                            BASE_URL .
-                                "/user-legal/edit?user_id=" .
-                                urlencode($row["user_id"]),
-                        ) ?>'">Legal</button>
-                        <form method="post" action="<?= e(
-                            BASE_URL . "/users/delete",
-                        ) ?>" style="display:inline">
-                            <input type="hidden" name="id" value="<?= e(
-                                $row["user_id"],
-                            ) ?>">
-                            <button type="submit" class="red">Delete</button>
-                        </form>
+                        ? '<span class="badge approved">Active</span>'
+                        : '<span class="badge rejected">Inactive</span>' ?></td>
+                    <td style="white-space: nowrap;">
+                        <div class="table-actions">
+                            <button type="button" class="btn-detail" onclick="location.href='<?= e(
+                                BASE_URL .
+                                    "/users/details?id=" .
+                                    urlencode($row["user_id"]),
+                            ) ?>'">Details</button>
+                            <button type="button" class="btn-edit" onclick="location.href='<?= e(
+                                BASE_URL .
+                                    "/users/edit?id=" .
+                                    urlencode($row["user_id"]),
+                            ) ?>'">Edit</button>
+                            <?php if (
+                                (string) $row["user_id"] !==
+                                (string) $currentUser["user_id"]
+                            ): ?>
+                                <button type="button" class="btn-delete" onclick="showDelete('<?= e(
+                                    $row["user_id"],
+                                ) ?>')">Delete</button>
+                            <?php endif; ?>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>

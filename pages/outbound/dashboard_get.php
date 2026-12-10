@@ -4,7 +4,11 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/OutboundRequest.php";
 
-$rows = (new OutboundRequest())->all();
+$currentUser = require_auth();
+$model = new OutboundRequest();
+$rows = is_admin()
+    ? $model->all()
+    : $model->allByUser((string) $currentUser["user_id"]);
 
 page_start("Outbound Requests");
 ?>
@@ -46,11 +50,11 @@ page_start("Outbound Requests");
                     <td><?= e($row["academic_year"]) ?></td>
                     <td><?= e($row["semester"]) ?></td>
                     <td><?= e(
-                        ucfirst(str_replace("_", " ", $row["letter_type"])),
+                        ucwords(str_replace("_", " ", $row["letter_type"])),
                     ) ?></td>
                     <td><?= status_badge($row["status"]) ?></td>
                     <td>
-                        <button type="button" class="gray" onclick="location.href='<?= e(
+                        <button type="button" class="btn-detail" onclick="location.href='<?= e(
                             BASE_URL .
                                 "/outbound/details?id=" .
                                 urlencode($row["outbound_request_id"]),

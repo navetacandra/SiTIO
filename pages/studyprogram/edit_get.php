@@ -35,6 +35,16 @@ require __DIR__ . "/../_layouts/header.php";
         </div>
 
         <div class="form-input">
+            <label for="name">Name<small class="required-mark">*</small></label>
+            <div class="input-group">
+                <input type="text" placeholder="Name of the study program" id="name" name="name" value="<?= old(
+                    "name",
+                    $row["study_program_name"],
+                ) ?>" required>
+            </div>
+        </div>
+
+        <div class="form-input">
             <label for="department_id">Department<small class="required-mark">*</small></label>
             <div class="input-group">
                 <select id="department_id" name="department_id" required>
@@ -49,16 +59,6 @@ $selectedDepartment
                         </option>
                     <?php endforeach; ?>
                 </select>
-            </div>
-        </div>
-
-        <div class="form-input">
-            <label for="name">Name<small class="required-mark">*</small></label>
-            <div class="input-group">
-                <input type="text" placeholder="Name of the study program" id="name" name="name" value="<?= old(
-                    "name",
-                    $row["study_program_name"],
-                ) ?>" required>
             </div>
         </div>
     </div>
