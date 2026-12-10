@@ -51,4 +51,48 @@ WHERE d.department_name = 'TIK' AND d.deleted_at IS NULL
             AND sp.deleted_at IS NULL
     );
 
+INSERT INTO faqs (question, answer)
+SELECT v.question, v.answer
+FROM (VALUES
+    (
+        'Apa itu SiTIO PNJ?',
+        'SiTIO (Sistem Terpusat International Office) adalah platform terpadu Politeknik Negeri Jakarta untuk mengelola pengajuan PDLN, program Inbound, Outbound, serta layanan tiket bantuan internasional secara daring.'
+    ),
+    (
+        'Siapa saja yang dapat mendaftar di SiTIO?',
+        'Seluruh civitas akademika Politeknik Negeri Jakarta yang terdiri dari Mahasiswa, Dosen, dan Pejabat Struktural dapat membuat akun sesuai perannya melalui halaman registrasi.'
+    ),
+    (
+        'Bagaimana proses aktivasi akun setelah registrasi?',
+        'Setelah mengisi formulir registrasi, akun akan berstatus tidak aktif sementara hingga diverifikasi dan diaktifkan oleh administrator International Office PNJ.'
+    ),
+    (
+        'Apa itu pengajuan PDLN dan apa syarat utamanya?',
+        'PDLN (Perjalanan Dinas Luar Negeri) adalah pengajuan resmi kegiatan internasional ke luar negeri. Pemohon mengisi detail kegiatan, mengundang peserta dari akun SiTIO aktif, serta mengunggah dokumen wajib berformat PDF.'
+    ),
+    (
+        'Bagaimana cara mengajukan program Inbound?',
+        'Pemohon atau pengelola dapat membuka menu Inbound, memilih program inbound serta jenis surat (Warranty atau Exchange), lalu melengkapi identitas paspor dan mengunggah file LOA serta paspor dalam format PDF.'
+    ),
+    (
+        'Bagaimana cara mengajukan program Outbound?',
+        'Mahasiswa atau dosen dapat mengajukan permohonan surat Enrollment atau Visa Recommendation melalui menu Outbound dengan memilih program outbound aktif dan melampirkan Letter of Acceptance (LOA) dalam format PDF.'
+    ),
+    (
+        'Dokumen apa saja yang harus dilengkapi pada data legal pengguna?',
+        'Pengguna dapat melengkapi NIK, NIM/NIP, nomor paspor, serta data KTP dan paspor pada halaman Profil untuk mempermudah kelengkapan administrasi dan pembuatan surat kegiatan internasional.'
+    ),
+    (
+        'Kapan laporan kegiatan PDLN harus diunggah?',
+        'Formulir laporan kegiatan (tindak lanjut, rekomendasi dampak, realisasi biaya, dan berkas laporan PDF maksimal 10 MB) akan terbuka dan dapat dikirimkan setelah status pengajuan PDLN disetujui (Approved).'
+    ),
+    (
+        'Bagaimana jika mengalami kendala atau memiliki pertanyaan lain?',
+        'Pengguna dapat membuat tiket pertanyaan melalui menu Tickets dengan melampirkan bukti pendukung (PDF/JPG/PNG) atau menghubungi International Office PNJ melalui email akademik@pnj.ac.id.'
+    )
+) AS v(question, answer)
+WHERE NOT EXISTS (
+    SELECT 1 FROM faqs f WHERE f.question = v.question
+);
+
 COMMIT;

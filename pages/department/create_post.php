@@ -8,6 +8,10 @@ require_post();
 
 $name = trim((string) ($_POST["name"] ?? ""));
 
+if ($name === "") {
+    fail_page("Name is required.", BASE_URL . "/departments/create");
+}
+
 $department = new Department();
 
 try {

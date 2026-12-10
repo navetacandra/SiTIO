@@ -8,6 +8,18 @@ require_once __DIR__ . "/../../models/InboundRequest.php";
 require_once __DIR__ . "/../../models/OutboundRequest.php";
 require_once __DIR__ . "/../../models/Ticket.php";
 
+<<<<<<< HEAD
+$isAdmin = is_admin();
+$pdlnRows = (new PDLN())->all();
+$counts = [
+    "users" => $isAdmin ? count((new User())->all()) : 0,
+    "pdln" => count($pdlnRows),
+    "inbound" => count((new InboundRequest())->all()),
+    "outbound" => count((new OutboundRequest())->all()),
+    "tickets" => $isAdmin ? count((new Ticket())->all()) : 0,
+];
+$recent = $isAdmin ? array_slice($pdlnRows, 0, 5) : [];
+=======
 $user = require_auth();
 $pdlnRows = is_admin()
     ? (new PDLN())->all()
@@ -31,6 +43,7 @@ if (is_admin()) {
 }
 
 $recent = array_slice($pdlnRows, 0, 5);
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 
 $year = (int) date("Y");
 $monthLabels = [
@@ -95,6 +108,11 @@ $countryRows = $conn
 $countryLabels = array_column($countryRows, "dest_country");
 $countryTotals = array_map("intval", array_column($countryRows, "total"));
 
+if (!$isAdmin) {
+    require __DIR__ . "/user_dashboard.php";
+    return;
+}
+
 $title = "Dashboard";
 $active = "dashboard";
 require __DIR__ . "/../_layouts/header.php";
@@ -121,18 +139,18 @@ require __DIR__ . "/../_layouts/header.php";
     <?php endforeach; ?>
 </div>
 
+<?php if (is_admin()): ?>
 <div class="chart-containers">
-    <?php if (is_admin()): ?>
-        <div class="chart-container card">
-            <h3 class="card-title">Activity Trend This Year</h3>
-            <canvas id="activity-trend"></canvas>
-        </div>
-        <div class="chart-container card">
-            <h3 class="card-title">Top Visited Countries</h3>
-            <canvas id="top-destination"></canvas>
-        </div>
-    <?php endif; ?>
+    <div class="chart-container card">
+        <h3 class="card-title">Activity Trend This Year</h3>
+        <canvas id="activity-trend"></canvas>
+    </div>
+    <div class="chart-container card">
+        <h3 class="card-title">Top Visited Countries</h3>
+        <canvas id="top-destination"></canvas>
+    </div>
 </div>
+<?php endif; ?>
 
 <div class="card">
     <h3 class="card-title">Recent PDLN</h3>

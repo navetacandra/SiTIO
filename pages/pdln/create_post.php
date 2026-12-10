@@ -2,7 +2,9 @@
 
 require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
+require_once __DIR__ . "/../../mail.php";
 require_once __DIR__ . "/../../models/PDLN.php";
+require_once __DIR__ . "/../../models/PDLNParticipant.php";
 require_once __DIR__ . "/../../models/DocumentType.php";
 
 require_post();
@@ -99,6 +101,12 @@ try {
         @unlink(storage_path($path));
     }
     fail_throwable($e, $back);
+}
+
+$creatorUser = auth_user() ?? ["full_name" => "Pengaju PDLN"];
+$pendingInvites = (new PDLNParticipant())->pendingInvitations($pdlnId);
+foreach ($pendingInvites as $invite) {
+    send_pdln_invite_email($invite, $data, $creatorUser);
 }
 
 redirect("/pdln/details?id=" . urlencode($pdlnId));

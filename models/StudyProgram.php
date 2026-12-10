@@ -27,7 +27,7 @@ final class StudyProgram
     {
         return $this->db
             ->query(
-                "SELECT study_program_id, department_name, study_program_name
+                "SELECT study_program_id, department_id, department_name, study_program_name
                 FROM study_programs
                 JOIN departments USING (department_id)
                 WHERE study_programs.deleted_at IS NULL

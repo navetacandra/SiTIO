@@ -125,6 +125,10 @@ final class User
 
         if ($password === "") {
             $password = null;
+        } elseif ($password !== null && strlen($password) < 8) {
+            throw new InvalidArgumentException(
+                "Password must be at least 8 characters.",
+            );
         }
 
         $stmt = $this->db->prepare(
@@ -238,30 +242,78 @@ final class User
     }
 
     /**
-     * Cari user yang datanya lengkap (UserLegal terisi semua) untuk participant.
+     * Cari akun SiTIO aktif untuk di-invite sebagai participant PDLN.
      */
-    public function search(string $query, int $limit = 10): array
-    {
-        $term = "%" . trim($query) . "%";
-        $limit = max(1, min($limit, 25));
+    public function search(
+        string $query = "",
+        int $limit = 50,
+        ?string $excludeUserId = null,
+    ): array {
+        $query = trim($query);
+        $limit = max(1, min($limit, 100));
 
+        $where = [
+            "u.deleted_at IS NULL",
+            "u.is_active = TRUE",
+            "u.role <> 'admin'",
+        ];
+        $params = [];
+
+        if ($excludeUserId !== null && $excludeUserId !== "") {
+            $where[] = "u.user_id <> ?";
+            $params[] = $excludeUserId;
+        }
+
+        if ($query !== "") {
+            $term = "%" . $query . "%";
+            $where[] =
+                "(u.full_name ILIKE ? OR u.email ILIKE ? OR u.role ILIKE ?)";
+            $params[] = $term;
+            $params[] = $term;
+            $params[] = $term;
+        }
+
+        $sql =
+            "SELECT u.user_id, u.full_name, u.email, u.role, u.position,
+                ul.nim, ul.nip,
+                d.department_name,
+                sp.study_program_name
+            FROM users u
+            LEFT JOIN user_legal ul
+                ON ul.user_id = u.user_id AND ul.deleted_at IS NULL
+            LEFT JOIN departments d
+                ON d.department_id = u.department_id AND d.deleted_at IS NULL
+            LEFT JOIN study_programs sp
+                ON sp.study_program_id = u.study_program_id AND sp.deleted_at IS NULL
+            WHERE " .
+            implode(" AND ", $where) .
+            "
+            ORDER BY u.full_name ASC
+            LIMIT {$limit}";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function isLegalComplete(string $userId): bool
+    {
         $stmt = $this->db->prepare(
-            "SELECT u.user_id, u.full_name, u.role, u.position
+            "SELECT 1
             FROM users u
             JOIN user_legal ul ON ul.user_id = u.user_id
-            WHERE u.deleted_at IS NULL AND ul.deleted_at IS NULL
+            WHERE u.user_id = ? AND u.deleted_at IS NULL
+                AND ul.deleted_at IS NULL
                 AND ul.nik IS NOT NULL AND ul.nik <> ''
                 AND ul.nim IS NOT NULL AND ul.nim <> ''
                 AND ul.nip IS NOT NULL AND ul.nip <> ''
                 AND ul.paspor_num IS NOT NULL AND ul.paspor_num <> ''
                 AND ul.ktp IS NOT NULL AND ul.ktp <> ''
                 AND ul.paspor IS NOT NULL AND ul.paspor <> ''
-                AND (u.full_name ILIKE ? OR u.email ILIKE ?)
-            ORDER BY u.full_name
-            LIMIT {$limit}",
+            LIMIT 1",
         );
-        $stmt->execute([$term, $term]);
-        return $stmt->fetchAll();
+        $stmt->execute([$userId]);
+        return $stmt->fetchColumn() !== false;
     }
 
     public function login(string $emailOrPhone, string $password): array|false
@@ -392,6 +444,12 @@ final class User
             throw new InvalidArgumentException("Password is required.");
         }
 
+        if (strlen($password) < 8) {
+            throw new InvalidArgumentException(
+                "Password must be at least 8 characters.",
+            );
+        }
+
         $this->db->beginTransaction();
 
         try {
@@ -437,6 +495,10 @@ final class User
 
         if ($email === "") {
             throw new InvalidArgumentException("Email is required.");
+        }
+
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new InvalidArgumentException("Email format is invalid.");
         }
 
         return $email;

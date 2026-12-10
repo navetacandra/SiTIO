@@ -33,16 +33,16 @@ $endAt = date("Y-m-d\TH:i", strtotime($row["end_at"]));
 
 page_start("Edit " . ucfirst($programType) . " Program");
 ?>
-<div class="title-container">
-    <h2 class="title">Edit <?= e(ucfirst($programType)) ?> Program</h2>
-</div>
 <form method="post" action="<?= e(BASE_URL . $prefix . "/edit") ?>">
     <input type="hidden" name="id" value="<?= e($id) ?>">
     <div class="card">
+        <div class="title-container">
+            <h3 class="title">Edit <?= e(ucfirst($programType)) ?> Program</h3>
+        </div>
         <div class="form-input">
             <label for="name">Name<small class="required-mark">*</small></label>
             <div class="input-group">
-                <input id="name" name="name" type="text" value="<?= old(
+                <input id="name" name="name" type="text" placeholder="Name of the program" value="<?= old(
                     "name",
                     $row["program_name"],
                 ) ?>" required>
@@ -52,7 +52,7 @@ page_start("Edit " . ucfirst($programType) . " Program");
             <label for="study_program_id">Study Program</label>
             <div class="input-group">
                 <select id="study_program_id" name="study_program_id">
-                    <option value="">-</option>
+                    <option value="">Select a study program</option>
                     <?php foreach ($studyPrograms as $programRow): ?>
                         <option value="<?= e(
                             $programRow["study_program_id"],
@@ -71,7 +71,7 @@ $selectedStudyProgram
                 <div class="form-input">
                     <label for="dest_country">Destination Country<small class="required-mark">*</small></label>
                     <div class="input-group">
-                        <input id="dest_country" name="dest_country" type="text" value="<?= old(
+                        <input id="dest_country" name="dest_country" type="text" placeholder="Destination country" value="<?= old(
                             "dest_country",
                             $row["dest_country"],
                         ) ?>" required>
@@ -80,7 +80,7 @@ $selectedStudyProgram
                 <div class="form-input">
                     <label for="dest_institution">Destination Institution<small class="required-mark">*</small></label>
                     <div class="input-group">
-                        <input id="dest_institution" name="dest_institution" type="text" value="<?= old(
+                        <input id="dest_institution" name="dest_institution" type="text" placeholder="Destination institution" value="<?= old(
                             "dest_institution",
                             $row["dest_institution"],
                         ) ?>" required>
@@ -110,7 +110,9 @@ $selectedStudyProgram
         </div>
     </div>
     <div class="input-box3">
-        <button type="submit" class="btn-submit">Update</button>
+        <button type="submit" class="btn-submit">Update <?= e(
+            ucfirst($programType),
+        ) ?> Program</button>
         <a href="<?= e(BASE_URL . $prefix) ?>" class="back">Cancel</a>
     </div>
 </form>

@@ -5,6 +5,7 @@ require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/Ticket.php";
 require_once __DIR__ . "/../../models/TicketMedia.php";
 
+$currentUser = require_auth();
 $id = trim((string) ($_GET["id"] ?? ""));
 $focusAnswer = ($_GET["focus"] ?? "") === "answer";
 
@@ -19,11 +20,18 @@ if ($row === false) {
     abort_http(404);
 }
 
+<<<<<<< HEAD
+if (
+    !is_admin() &&
+    strtolower((string) $row["mail"]) !==
+        strtolower((string) $currentUser["email"])
+=======
 $user = require_auth();
 
 if (
     !is_admin() &&
     strcasecmp((string) $row["mail"], (string) $user["email"]) !== 0
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 ) {
     abort_http(403);
 }
@@ -44,8 +52,8 @@ require __DIR__ . "/../_layouts/header.php";
             <span>Tiket #<?= e(
                 substr((string) $row["ticket_id"], 0, 8),
             ) ?></span>
-            <span class="badge ticket-status <?= $answered
-                ? "done"
+            <span class="badge <?= $answered
+                ? "approved"
                 : "pending" ?>"><?= $answered ? "Done" : "Pending" ?></span>
         </h3>
         <p class="subtitle2"><?= e($row["mail"]) ?></p>
@@ -91,6 +99,22 @@ require __DIR__ . "/../_layouts/header.php";
     <?php else: ?>
         <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; align-items: center;">
             <?php foreach ($attachments as $attachment): ?>
+<<<<<<< HEAD
+                <?php $path = (string) $attachment["path"]; ?>
+                <p>
+                    <a class="content-file" href="<?= e(
+                        media_url($path),
+                    ) ?>" target="_blank" rel="noopener">
+                        <?= file_icon_svg() ?>
+                        <span><?= e(basename($path)) ?></span>
+                    </a>
+                    <span class="badge <?= $attachment["type"] === "pdf"
+                        ? "mandatory"
+                        : "verification" ?>" style="margin-left: 8px;"><?= e(
+    $attachment["type"],
+) ?></span>
+                </p>
+=======
                 <?php
                 $path = (string) $attachment["path"];
                 $url = media_url($path);
@@ -110,6 +134,7 @@ require __DIR__ . "/../_layouts/header.php";
                         $url,
                     ) ?>" target="_blank" rel="noopener" class="btn-detail">Open Document</a>
                 <?php endif; ?>
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
@@ -139,8 +164,8 @@ require __DIR__ . "/../_layouts/header.php";
 </form>
 <?php endif; ?>
 
-<a href="<?= e(
-    BASE_URL . "/tickets",
-) ?>" class="btn-markdone">Back to Tickets</a>
+<div class="back-row">
+    <a href="<?= e(BASE_URL . "/tickets") ?>" class="back">Back to Tickets</a>
+</div>
 
 <?php require __DIR__ . "/../_layouts/footer.php"; ?>

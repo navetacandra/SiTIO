@@ -6,13 +6,18 @@ require_once __DIR__ . "/../../models/Program.php";
 require_once __DIR__ . "/../../models/InboundRequest.php";
 
 require_post();
+$currentUser = require_auth();
 
 $back = BASE_URL . "/inbound/create";
 $data = [
-    "email" => trim((string) ($_POST["email"] ?? "")),
+    "email" => is_admin()
+        ? trim((string) ($_POST["email"] ?? ""))
+        : (string) $currentUser["email"],
     "name" => trim((string) ($_POST["name"] ?? "")),
     "birth_date" => trim((string) ($_POST["birth_date"] ?? "")),
     "birth_location" => trim((string) ($_POST["birth_location"] ?? "")),
+    "gender" => trim((string) ($_POST["gender"] ?? "")),
+    "nationality" => trim((string) ($_POST["nationality"] ?? "")),
     "residential_address" => trim(
         (string) ($_POST["residential_address"] ?? ""),
     ),
@@ -27,6 +32,14 @@ foreach ($data as $value) {
     if ($value === "") {
         fail_page("All inbound request fields are required.", $back);
     }
+}
+
+if (filter_var($data["email"], FILTER_VALIDATE_EMAIL) === false) {
+    fail_page("Email format is invalid.", $back);
+}
+
+if (!in_array($data["gender"], InboundRequest::GENDERS, true)) {
+    fail_page("Gender is invalid.", $back);
 }
 
 if (!in_array($data["letter_type"], InboundRequest::LETTER_TYPES, true)) {

@@ -203,8 +203,17 @@ CREATE TABLE IF NOT EXISTS pdln_participants (
         REFERENCES pdln(pdln_id) ON DELETE CASCADE,
     user_id UUID NOT NULL
         REFERENCES users(user_id) ON DELETE CASCADE,
+    status VARCHAR(16) NOT NULL DEFAULT 'accepted'
+        CHECK (status IN ('pending', 'accepted', 'declined')),
+    invite_token VARCHAR(64),
+    invited_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    responded_at TIMESTAMPTZ,
     PRIMARY KEY (pdln_id, user_id)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS pdln_participants_invite_token_unique
+    ON pdln_participants (invite_token)
+    WHERE invite_token IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS pdln_documents (
     pdln_document_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -232,6 +241,8 @@ CREATE TABLE IF NOT EXISTS inbound_requests (
     name VARCHAR(255) NOT NULL,
     birth_date DATE NOT NULL,
     birth_location VARCHAR(128) NOT NULL,
+    gender VARCHAR(32),
+    nationality VARCHAR(128),
     residential_address TEXT NOT NULL,
     dest_address TEXT NOT NULL,
     paspor_num VARCHAR(32) NOT NULL,
@@ -260,7 +271,12 @@ CREATE TABLE IF NOT EXISTS outbound_requests (
     status VARCHAR(16) NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending', 'verification', 'approved', 'rejected')),
     letter_type VARCHAR(32) NOT NULL
-        CHECK (letter_type IN ('enrollment', 'visa_recommendation')),
+        CHECK (letter_type IN (
+            'enrollment',
+            'visa_recommendation',
+            'passport_recommendation',
+            'director_recommendation'
+        )),
     loa_file TEXT NOT NULL,
     final_letter TEXT,
     deleted_at TIMESTAMPTZ

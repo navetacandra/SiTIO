@@ -6,6 +6,7 @@ require_once __DIR__ . "/../../models/User.php";
 require_once __DIR__ . "/../../models/UserLegal.php";
 
 require_post();
+$currentUser = require_auth();
 
 $id = trim((string) ($_POST["id"] ?? ""));
 $fullName = trim((string) ($_POST["full_name"] ?? ""));
@@ -27,6 +28,10 @@ $row = $user->find($id);
 
 if ($row === false) {
     abort_http(404);
+}
+
+if ($id === (string) $currentUser["user_id"] && !$isActive) {
+    fail_page("You cannot deactivate your own account.", $back);
 }
 
 $position = null;
@@ -64,6 +69,11 @@ if ($row["role"] === "struktural") {
     }
 }
 
+$nullable = static function (string $key): ?string {
+    $value = trim((string) ($_POST[$key] ?? ""));
+    return $value === "" ? null : $value;
+};
+
 try {
     $user->update(
         $id,
@@ -81,6 +91,26 @@ try {
         $password === "" ? null : $password,
     );
 
+<<<<<<< HEAD
+    if (
+        array_key_exists("nik", $_POST) ||
+        array_key_exists("nim", $_POST) ||
+        array_key_exists("nip", $_POST) ||
+        array_key_exists("paspor_num", $_POST) ||
+        array_key_exists("ktp", $_POST) ||
+        array_key_exists("paspor", $_POST)
+    ) {
+        (new UserLegal())->update(
+            $id,
+            $nullable("nik"),
+            $nullable("nim"),
+            $nullable("nip"),
+            $nullable("paspor_num"),
+            $nullable("ktp"),
+            $nullable("paspor"),
+        );
+    }
+=======
     $nullable = static function (string $key): ?string {
         $value = trim((string) ($_POST[$key] ?? ""));
         return $value === "" ? null : $value;
@@ -95,8 +125,9 @@ try {
         $nullable("ktp"),
         $nullable("paspor"),
     );
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 } catch (Throwable $e) {
     fail_throwable($e, $back);
 }
 
-redirect("/users");
+redirect("/users/details?id=" . urlencode($id));

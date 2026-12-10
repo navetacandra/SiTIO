@@ -16,6 +16,51 @@ $rows = (new Program())->all($programType);
 
 page_start(ucfirst($programType) . " Programs");
 ?>
+<script>
+    function showDelete(id) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete',
+            confirmButtonColor: 'var(--red)',
+            html: `
+                <form method="POST" action="<?= e(
+                    BASE_URL . $prefix . "/delete",
+                ) ?>" id="delete-form" style="display: none;">
+                    <input type="hidden" name="id" value="${id}">
+                </form>
+            `,
+            preConfirm: () => {
+                sessionStorage.setItem('deleteSuccess', 'true');
+                document.querySelector('#delete-form').submit();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (sessionStorage.getItem('deleteSuccess') === 'true') {
+            sessionStorage.removeItem('deleteSuccess');
+
+            Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.onmouseenter = Swal.stopTimer;
+                    toast.onmouseleave = Swal.resumeTimer;
+                }
+            }).fire({
+                icon: 'success',
+                title: 'Deleted successfully'
+            });
+        }
+    });
+</script>
+
 <div class="between pdln-header">
     <div class="title-container">
         <h2 class="title"><?= e(ucfirst($programType)) ?> Programs</h2>
@@ -58,20 +103,15 @@ page_start(ucfirst($programType) . " Programs");
                     <td><?= date_display($row["start_at"]) ?></td>
                     <td><?= date_display($row["end_at"]) ?></td>
                     <td>
-                        <button type="button" class="yellow" onclick="location.href='<?= e(
+                        <button type="button" class="btn-edit" onclick="location.href='<?= e(
                             BASE_URL .
                                 $prefix .
                                 "/edit?id=" .
                                 urlencode($row["program_id"]),
                         ) ?>'">Edit</button>
-                        <form method="post" action="<?= e(
-                            BASE_URL . $prefix . "/delete",
-                        ) ?>" style="display:inline">
-                            <input type="hidden" name="id" value="<?= e(
-                                $row["program_id"],
-                            ) ?>">
-                            <button type="submit" class="red">Delete</button>
-                        </form>
+                        <button type="button" class="btn-delete" onclick="showDelete('<?= e(
+                            $row["program_id"],
+                        ) ?>')">Delete</button>
                     </td>
                 </tr>
             <?php endforeach; ?>

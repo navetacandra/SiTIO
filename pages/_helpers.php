@@ -386,6 +386,13 @@ function page_end(): void
 
 function status_badge(string $status): string
 {
+<<<<<<< HEAD
+    $class = in_array($status, ["approved", "done"], true)
+        ? "approved"
+        : (in_array($status, ["pending", "verification", "revision"], true)
+            ? $status
+            : "rejected");
+=======
     $class = match (true) {
         in_array($status, ["approved", "done", "waiting_pickup"], true)
             => "approved",
@@ -394,12 +401,37 @@ function status_badge(string $status): string
             => "verification",
         default => "rejected",
     };
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 
-    return '<div class="badge ' .
+    return '<span class="badge ' .
         e($class) .
         '">' .
+<<<<<<< HEAD
+        e(ucfirst($status)) .
+        "</span>";
+}
+
+function upload_icon_svg(): string
+{
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' .
+        '<path d="M12 3v12"></path>' .
+        '<path d="m17 8-5-5-5 5"></path>' .
+        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' .
+        "</svg>";
+}
+
+function file_icon_svg(): string
+{
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' .
+        '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>' .
+        '<polyline points="14 2 14 8 20 8"></polyline>' .
+        '<line x1="16" y1="13" x2="8" y2="13"></line>' .
+        '<line x1="16" y1="17" x2="8" y2="17"></line>' .
+        "</svg>";
+=======
         e(ucwords(str_replace("_", " ", $status))) .
         "</div>";
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 }
 
 function date_display(?string $value): string

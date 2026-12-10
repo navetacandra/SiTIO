@@ -10,8 +10,8 @@ if (auth_user() !== null) {
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width">
-    <title>Login - SiTIO PNJ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign In - SiTIO PNJ</title>
     <link rel="stylesheet" href="<?= e(
         BASE_URL . "/style.css?v=" . filemtime(__DIR__ . "/../../style.css"),
     ) ?>">
@@ -29,14 +29,19 @@ if (auth_user() !== null) {
             </div>
             <div class="login-form-container">
                 <h1>Sign In</h1>
+                <?php if (($_GET["registered"] ?? "") === "1"): ?>
+                    <p style="margin-bottom: 1.25rem; padding: 0.75rem 1rem; border-radius: 0.5rem; background: color-mix(in srgb, var(--light-green) 12%, transparent); border: 1px solid var(--light-green); color: var(--green); font-size: 0.82rem; font-weight: 500;">
+                        Registration successful. Please wait for administrator activation before signing in.
+                    </p>
+                <?php endif; ?>
                 <form id="loginForm" method="post" action="<?= e(
                     BASE_URL . "/login",
                 ) ?>">
                     <div class="login-input-group">
-                        <input type="text" name="identifier" placeholder="Email or phone" required>
+                        <input type="text" id="identifierInput" name="identifier" placeholder="Email or phone" autocomplete="username" required>
                     </div>
                     <div class="login-input-group">
-                        <input type="password" id="passwordInput" name="password" placeholder="Password" required>
+                        <input type="password" id="passwordInput" name="password" placeholder="Password" autocomplete="current-password" required>
                     </div>
                     <label class="show-password">
                         <input type="checkbox" id="togglePassword">
@@ -51,6 +56,11 @@ if (auth_user() !== null) {
                         </svg>
                     </button>
                 </form>
+                <p class="signup">
+                    Don't have an account? <a href="<?= e(
+                        BASE_URL . "/register",
+                    ) ?>">Sign Up here</a>
+                </p>
             </div>
         </div>
         <div class="login-right">

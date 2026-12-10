@@ -7,10 +7,13 @@ require_once __DIR__ . "/../../models/User.php";
 require_once __DIR__ . "/../../models/OutboundRequest.php";
 
 require_post();
+$currentUser = require_auth();
 
 $back = BASE_URL . "/outbound/create";
 $data = [
-    "user_id" => trim((string) ($_POST["user_id"] ?? "")),
+    "user_id" => is_admin()
+        ? trim((string) ($_POST["user_id"] ?? ""))
+        : (string) $currentUser["user_id"],
     "academic_year" => trim((string) ($_POST["academic_year"] ?? "")),
     "semester" => trim((string) ($_POST["semester"] ?? "")),
     "go_as" => trim((string) ($_POST["go_as"] ?? "")),
@@ -28,8 +31,14 @@ if (!in_array($data["letter_type"], OutboundRequest::LETTER_TYPES, true)) {
     fail_page("Letter type is invalid.", $back);
 }
 
-if ((new User())->find($data["user_id"]) === false) {
-    fail_page("User is invalid.", $back);
+$targetUser = (new User())->find($data["user_id"]);
+
+if (
+    $targetUser === false ||
+    !$targetUser["is_active"] ||
+    (is_admin() && $targetUser["role"] === "admin")
+) {
+    fail_page("Selected user must be an active non-admin account.", $back);
 }
 
 $program = (new Program())->find($data["program_id"]);

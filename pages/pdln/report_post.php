@@ -6,6 +6,7 @@ require_once __DIR__ . "/../../models/PDLN.php";
 require_once __DIR__ . "/../../models/Report.php";
 
 require_post();
+$currentUser = require_auth();
 
 $id = trim((string) ($_POST["id"] ?? ""));
 $back = BASE_URL . "/pdln/details?id=" . urlencode($id);
@@ -14,15 +15,23 @@ if ($id === "") {
     fail_page("PDLN ID is required.", BASE_URL . "/pdln");
 }
 
-$row = (new PDLN())->find($id);
+$model = new PDLN();
+$row = $model->find($id);
 
 if ($row === false) {
     fail_page("PDLN not found.", BASE_URL . "/pdln");
 }
 
+<<<<<<< HEAD
+if (
+    !is_admin() &&
+    !$model->hasAccess($id, (string) $currentUser["user_id"])
+) {
+=======
 $user = require_auth();
 
 if (!is_admin() && !(new PDLN())->isInvolved($id, $user["user_id"])) {
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
     abort_http(403);
 }
 

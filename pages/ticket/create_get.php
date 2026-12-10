@@ -2,6 +2,9 @@
 
 require_once __DIR__ . "/../_helpers.php";
 
+$currentUser = require_auth();
+$defaultMail = is_admin() ? "" : (string) $currentUser["email"];
+
 $title = "Create Tickets";
 $active = "tickets";
 require __DIR__ . "/../_layouts/header.php";
@@ -18,14 +21,15 @@ require __DIR__ . "/../_layouts/header.php";
     <div class="card">
         <div class="title-container">
             <h2 class="title">Submit a Ticket</h2>
-            <h3 class="subtitle">No account needed. We will reply to the email you provide.</h3>
+            <h3 class="subtitle">Submit a support request or enquiry. We will reply to the email address listed below.</h3>
         </div>
         <div class="form-input">
             <label for="mail">Email<small class="required-mark">*</small></label>
             <div class="input-group">
                 <input type="email" placeholder="Your email address" id="mail" name="mail" value="<?= old(
                     "mail",
-                ) ?>" required>
+                    $defaultMail,
+                ) ?>"<?= is_admin() ? "" : " readonly" ?> required>
             </div>
         </div>
         <div class="form-input">
@@ -48,7 +52,7 @@ require __DIR__ . "/../_layouts/header.php";
                     </svg>
                     <div>
                         <p id="attachment-name">Add File</p>
-                        <small class="input-hint">PDF, JPG, or PNG (max. 5MB)</small>
+                        <small class="input-hint">PDF, JPG, or PNG (max. 2MB)</small>
                     </div>
                 </label>
             </div>

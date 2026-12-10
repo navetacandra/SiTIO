@@ -69,6 +69,41 @@ final class PDLN
             ->fetchAll();
     }
 
+    public function allByUser(string $userId): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT DISTINCT p.pdln_id, p.activity_type, p.activity_name,
+                p.dest_country, p.dest_city, p.dest_institution,
+                p.start_date, p.end_date, p.follow_up_plan, p.status,
+                p.sp_setneg, p.created_by, p.need_paspor_dinas,
+                u.full_name AS creator_name, u.role AS creator_role
+            FROM pdln p
+            JOIN users u ON u.user_id = p.created_by
+            LEFT JOIN pdln_participants pp
+                ON pp.pdln_id = p.pdln_id AND pp.status = 'accepted'
+            WHERE p.deleted_at IS NULL AND (p.created_by = ? OR pp.user_id = ?)
+            ORDER BY p.start_date DESC",
+        );
+        $stmt->execute([$userId, $userId]);
+        return $stmt->fetchAll();
+    }
+
+    public function hasAccess(string $pdlnId, string $userId): bool
+    {
+        $stmt = $this->db->prepare(
+            "SELECT 1
+            FROM pdln p
+            LEFT JOIN pdln_participants pp
+                ON pp.pdln_id = p.pdln_id AND pp.status = 'accepted'
+            WHERE p.pdln_id = ?
+                AND p.deleted_at IS NULL
+                AND (p.created_by = ? OR pp.user_id = ?)
+            LIMIT 1",
+        );
+        $stmt->execute([$pdlnId, $userId, $userId]);
+        return $stmt->fetchColumn() !== false;
+    }
+
     public function find(string $id): array|false
     {
         $stmt = $this->db->prepare(
@@ -137,7 +172,11 @@ final class PDLN
         array $participantIds,
         array $documents,
     ): string {
-        $participantIds = $this->validateParticipants($participantIds);
+        $creatorId = (string) $data["created_by"];
+        $participantIds = $this->validateParticipants(
+            $participantIds,
+            $creatorId,
+        );
 
         $this->db->beginTransaction();
 
@@ -165,11 +204,20 @@ final class PDLN
             $id = (string) $stmt->fetchColumn();
 
             $participantStmt = $this->db->prepare(
-                "INSERT INTO pdln_participants (pdln_id, user_id)
-                VALUES (?, ?)",
+                "INSERT INTO pdln_participants
+                    (pdln_id, user_id, status, invite_token, responded_at)
+                VALUES (?, ?, ?, ?, ?)",
             );
+            $creatorId = (string) $data["created_by"];
             foreach ($participantIds as $userId) {
-                $participantStmt->execute([$id, $userId]);
+                $isCreator = $userId === $creatorId;
+                $participantStmt->execute([
+                    $id,
+                    $userId,
+                    $isCreator ? "accepted" : "pending",
+                    $isCreator ? null : bin2hex(random_bytes(32)),
+                    $isCreator ? date("c") : null,
+                ]);
             }
 
             $documentStmt = $this->db->prepare(
@@ -275,10 +323,13 @@ final class PDLN
     }
 
     /**
-     * Participant wajib punya UserLegal lengkap (tidak ada nilai NULL).
+     * Pastikan semua participant adalah akun SiTIO aktif dan bukan admin
+     * (creator tetap diperbolehkan bila admin membuat PDLN sendiri).
      */
-    private function validateParticipants(array $participantIds): array
-    {
+    private function validateParticipants(
+        array $participantIds,
+        string $creatorId = "",
+    ): array {
         $participantIds = array_values(
             array_unique(array_filter(array_map("strval", $participantIds))),
         );
@@ -290,24 +341,22 @@ final class PDLN
         }
 
         $stmt = $this->db->prepare(
-            "SELECT u.user_id
+            "SELECT u.user_id, u.role
             FROM users u
-            JOIN user_legal ul ON ul.user_id = u.user_id
-            WHERE u.user_id = ? AND u.deleted_at IS NULL
-                AND ul.deleted_at IS NULL
-                AND ul.nik IS NOT NULL AND ul.nik <> ''
-                AND ul.nim IS NOT NULL AND ul.nim <> ''
-                AND ul.nip IS NOT NULL AND ul.nip <> ''
-                AND ul.paspor_num IS NOT NULL AND ul.paspor_num <> ''
-                AND ul.ktp IS NOT NULL AND ul.ktp <> ''
-                AND ul.paspor IS NOT NULL AND ul.paspor <> ''",
+            WHERE u.user_id = ? AND u.deleted_at IS NULL AND u.is_active = TRUE",
         );
 
         foreach ($participantIds as $userId) {
             $stmt->execute([$userId]);
-            if ($stmt->fetchColumn() === false) {
+            $user = $stmt->fetch();
+            if ($user === false) {
                 throw new InvalidArgumentException(
-                    "Participant {$userId} has incomplete legal data.",
+                    "Participant {$userId} is not an active SiTIO account.",
+                );
+            }
+            if ($user["role"] === "admin" && $userId !== $creatorId) {
+                throw new InvalidArgumentException(
+                    "Admin accounts cannot be invited as PDLN participants.",
                 );
             }
         }

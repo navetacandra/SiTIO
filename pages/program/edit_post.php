@@ -32,6 +32,17 @@ if ($name === "" || $startAt === "" || $endAt === "") {
     fail_page("Name, start, and end are required.", $back);
 }
 
+$startTs = strtotime($startAt);
+$endTs = strtotime($endAt);
+
+if ($startTs === false || $endTs === false) {
+    fail_page("Start and end dates must be valid.", $back);
+}
+
+if ($endTs < $startTs) {
+    fail_page("End date cannot be before start date.", $back);
+}
+
 if ($isOutbound && ($destCountry === "" || $destInstitution === "")) {
     fail_page("Destination country and institution are required.", $back);
 }

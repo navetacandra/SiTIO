@@ -32,6 +32,18 @@ final class Ticket
             ->fetchAll();
     }
 
+    public function allByMail(string $mail): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT ticket_id, mail, question, answer
+            FROM tickets
+            WHERE deleted_at IS NULL AND LOWER(mail) = LOWER(?)
+            ORDER BY ticket_id",
+        );
+        $stmt->execute([$mail]);
+        return $stmt->fetchAll();
+    }
+
     public function find(string $id): array|false
     {
         $stmt = $this->db->prepare(

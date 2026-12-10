@@ -15,15 +15,15 @@ require __DIR__ . "/../_layouts/header.php";
         <div class="form-input">
             <label for="question">Question<small class="required-mark">*</small></label>
             <div class="input-group">
-                <input type="text" placeholder="Question" id="question" name="question" value="<?= old(
+                <textarea placeholder="Enter the question" id="question" name="question" required><?= old(
                     "question",
-                ) ?>" required>
+                ) ?></textarea>
             </div>
         </div>
         <div class="form-input">
             <label for="answer">Answer<small class="required-mark">*</small></label>
             <div class="input-group">
-                <textarea placeholder="Answer" id="answer" name="answer" rows="6" required><?= old(
+                <textarea placeholder="Enter the answer" id="answer" name="answer" rows="6" required><?= old(
                     "answer",
                 ) ?></textarea>
             </div>
