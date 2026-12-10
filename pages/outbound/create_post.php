@@ -62,9 +62,9 @@ try {
     (new OutboundRequest())->create($data + ["loa_file" => $path]);
 } catch (Throwable $e) {
     if ($path !== "") {
-        @unlink(dirname(__DIR__, 2) . "/" . $path);
+        @unlink(storage_path($path));
     }
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/outbound");

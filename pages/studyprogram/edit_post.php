@@ -27,7 +27,7 @@ $studyProgram = new StudyProgram();
 try {
     $studyProgram->update($id, $departmentId, $name);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/study-programs/edit");
+    fail_throwable($e, BASE_URL . "/study-programs/edit");
 }
 
 redirect("/study-programs");

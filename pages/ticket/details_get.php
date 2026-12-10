@@ -20,10 +20,18 @@ if ($row === false) {
     abort_http(404);
 }
 
+<<<<<<< HEAD
 if (
     !is_admin() &&
     strtolower((string) $row["mail"]) !==
         strtolower((string) $currentUser["email"])
+=======
+$user = require_auth();
+
+if (
+    !is_admin() &&
+    strcasecmp((string) $row["mail"], (string) $user["email"]) !== 0
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 ) {
     abort_http(403);
 }
@@ -89,8 +97,9 @@ require __DIR__ . "/../_layouts/header.php";
     <?php if ($attachments === []): ?>
         <div class="content-body-thin">No Media Attached</div>
     <?php else: ?>
-        <div class="content-body-thin">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; align-items: center;">
             <?php foreach ($attachments as $attachment): ?>
+<<<<<<< HEAD
                 <?php $path = (string) $attachment["path"]; ?>
                 <p>
                     <a class="content-file" href="<?= e(
@@ -105,6 +114,27 @@ require __DIR__ . "/../_layouts/header.php";
     $attachment["type"],
 ) ?></span>
                 </p>
+=======
+                <?php
+                $path = (string) $attachment["path"];
+                $url = media_url($path);
+                ?>
+                <?php if ($attachment["type"] === "image"): ?>
+                    <a href="<?= e(
+                        $url,
+                    ) ?>" target="_blank" rel="noopener" title="<?= e(
+    basename($path),
+) ?>">
+                        <img src="<?= e($url) ?>" alt="<?= e(
+    basename($path),
+) ?>" style="width: 200px; height: 140px; object-fit: cover; border-radius: 8px; border: 1px solid var(--light-gray);">
+                    </a>
+                <?php else: ?>
+                    <a href="<?= e(
+                        $url,
+                    ) ?>" target="_blank" rel="noopener" class="btn-detail">Open Document</a>
+                <?php endif; ?>
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
@@ -113,9 +143,6 @@ require __DIR__ . "/../_layouts/header.php";
 <?php if (!$answered && is_admin()): ?>
 <form method="post" action="<?= e(BASE_URL . "/tickets/edit") ?>">
     <input type="hidden" name="id" value="<?= e($id) ?>">
-    <input type="hidden" name="mail" value="<?= e($row["mail"]) ?>">
-    <input type="hidden" name="question" value="<?= e($row["question"]) ?>">
-    <input type="hidden" name="return_to" value="details">
 
     <div class="card4" style="margin-bottom: 40px; margin-top: 2%;">
         <div class="title-container">

@@ -47,9 +47,9 @@ try {
     $model->setStatus($id, $status, $finalLetter);
 } catch (Throwable $e) {
     if ($finalLetter !== null) {
-        @unlink(dirname(__DIR__, 2) . "/" . $finalLetter);
+        @unlink(storage_path($finalLetter));
     }
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/inbound/details?id=" . urlencode($id));

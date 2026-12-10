@@ -9,8 +9,6 @@ require_post();
 
 $id = trim((string) ($_POST["id"] ?? ""));
 $answer = trim((string) ($_POST["answer"] ?? ""));
-$returnTo = (string) ($_POST["return_to"] ?? "edit");
-$attachment = $_FILES["attachment"] ?? null;
 
 if ($id === "") {
     fail_page("Ticket ID is required.", BASE_URL . "/tickets");
@@ -22,7 +20,7 @@ $ticket = new Ticket();
 try {
     $ticket->update($id, $answer === "" ? null : $answer);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $detailUrl);
+    fail_throwable($e, $detailUrl);
 }
 
 redirect($detailUrl);

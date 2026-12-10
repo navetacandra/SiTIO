@@ -17,7 +17,7 @@ $faq = new Faq();
 try {
     $faq->delete($id);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/faqs");
+    fail_throwable($e, BASE_URL . "/faqs");
 }
 
 redirect("/faqs");

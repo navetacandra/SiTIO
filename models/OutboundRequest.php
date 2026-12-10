@@ -86,6 +86,25 @@ final class OutboundRequest
         return $stmt->fetch();
     }
 
+    /**
+     * Outbound request milik user (untuk tampilan non-admin).
+     */
+    public function allForUser(string $userId): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT o.outbound_request_id, o.user_id, o.academic_year,
+                o.semester, o.go_as, o.program_id, o.status, o.letter_type,
+                o.loa_file, o.final_letter, u.full_name, p.program_name
+            FROM outbound_requests o
+            JOIN users u ON u.user_id = o.user_id
+            JOIN programs p ON p.program_id = o.program_id
+            WHERE o.deleted_at IS NULL AND o.user_id = ?
+            ORDER BY u.full_name",
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
     public function create(array $data): string
     {
         $stmt = $this->db->prepare(

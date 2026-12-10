@@ -22,7 +22,7 @@ $user = new User();
 try {
     $user->delete($id);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/users");
+    fail_throwable($e, BASE_URL . "/users");
 }
 
 redirect("/users");

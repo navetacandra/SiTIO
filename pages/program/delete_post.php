@@ -24,7 +24,7 @@ $program = new Program();
 try {
     $program->delete($id);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . $prefix);
+    fail_throwable($e, BASE_URL . $prefix);
 }
 
 redirect($prefix);

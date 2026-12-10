@@ -22,7 +22,7 @@ $studyProgram = new StudyProgram();
 try {
     $studyProgram->create($departmentId, $name);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/study-programs/create");
+    fail_throwable($e, BASE_URL . "/study-programs/create");
 }
 
 redirect("/study-programs");

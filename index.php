@@ -63,6 +63,9 @@ $routes = [
     "/logout" => [
         "POST" => BASE_URL . "/pages/user/logout_post.php",
     ],
+    "/files" => [
+        "GET" => BASE_URL . "/pages/file/serve_get.php",
+    ],
     "/departments" => [
         "GET" => BASE_URL . "/pages/department/dashboard_get.php",
     ],
@@ -211,9 +214,24 @@ $routes = [
     "/outbound/status" => [
         "POST" => BASE_URL . "/pages/outbound/status_post.php",
     ],
+<<<<<<< HEAD
     "/outbound/generate-doc" => [
         "GET" => BASE_URL . "/pages/outbound/generate_doc_post.php",
         "POST" => BASE_URL . "/pages/outbound/generate_doc_post.php",
+=======
+    "/paspor-dinas" => [
+        "GET" => BASE_URL . "/pages/paspor_dinas/dashboard_get.php",
+    ],
+    "/paspor-dinas/create" => [
+        "GET" => BASE_URL . "/pages/paspor_dinas/create_get.php",
+        "POST" => BASE_URL . "/pages/paspor_dinas/create_post.php",
+    ],
+    "/paspor-dinas/details" => [
+        "GET" => BASE_URL . "/pages/paspor_dinas/details_get.php",
+    ],
+    "/paspor-dinas/status" => [
+        "POST" => BASE_URL . "/pages/paspor_dinas/status_post.php",
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
     ],
     "/document-types" => [
         "GET" => BASE_URL . "/pages/documenttype/dashboard_get.php",
@@ -304,6 +322,7 @@ if (!in_array($route, $publicRoutes, true)) {
         "/pdln/status",
         "/inbound/status",
         "/outbound/status",
+        "/paspor-dinas/status",
         "/tickets/edit",
     ];
 

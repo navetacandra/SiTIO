@@ -89,9 +89,19 @@ $progressPercent = (int) round(($completedSteps / $totalSteps) * 100);
             ) ?></textarea></div>
         </div>
         <div class="form-input">
+            <label for="current_password">Current Password</label>
+            <div class="input-group"><input id="current_password" name="current_password" type="password" autocomplete="current-password"></div>
+            <small class="input-hint">Required only when changing the password.</small>
+        </div>
+        <div class="form-input">
             <label for="password">New Password</label>
+<<<<<<< HEAD
             <div class="input-group"><input id="password" name="password" type="password" minlength="8" placeholder="Enter new password (min. 8 characters)" autocomplete="new-password"></div>
             <small class="input-hint">Leave empty to keep the current password. Minimum 8 characters if changed.</small>
+=======
+            <div class="input-group"><input id="password" name="password" type="password" autocomplete="new-password"></div>
+            <small class="input-hint">Leave empty to keep the current password.</small>
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
         </div>
     </div>
 
@@ -152,3 +162,5 @@ $progressPercent = (int) round(($completedSteps / $totalSteps) * 100);
     </div>
 </form>
 <?php page_end(); ?>
+
+<!-- test aaaaaa in -->

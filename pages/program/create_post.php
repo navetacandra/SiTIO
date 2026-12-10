@@ -55,7 +55,7 @@ try {
         $isOutbound ? $destInstitution : null,
     );
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect($prefix);

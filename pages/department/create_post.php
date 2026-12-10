@@ -17,7 +17,7 @@ $department = new Department();
 try {
     $department->create($name);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/departments");
+    fail_throwable($e, BASE_URL . "/departments");
 }
 
 redirect("/departments");

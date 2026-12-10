@@ -343,3 +343,21 @@ ALTER TABLE paspor_dinas
     ALTER COLUMN formal_photo DROP NOT NULL,
     ALTER COLUMN sk_pns DROP NOT NULL;
 COMMIT;
+
+-- Indexes for common lookups and filters.
+BEGIN;
+CREATE INDEX IF NOT EXISTS users_email_lower_idx ON users (LOWER(email));
+CREATE INDEX IF NOT EXISTS pdln_created_by_idx ON pdln (created_by);
+CREATE INDEX IF NOT EXISTS pdln_status_idx ON pdln (status);
+CREATE INDEX IF NOT EXISTS pdln_participants_user_idx
+    ON pdln_participants (user_id);
+CREATE INDEX IF NOT EXISTS paspor_dinas_user_idx ON paspor_dinas (user_id);
+CREATE INDEX IF NOT EXISTS paspor_dinas_pdln_idx ON paspor_dinas (pdln_id);
+CREATE INDEX IF NOT EXISTS inbound_requests_program_idx
+    ON inbound_requests (program_id);
+CREATE INDEX IF NOT EXISTS outbound_requests_user_idx
+    ON outbound_requests (user_id);
+CREATE INDEX IF NOT EXISTS outbound_requests_program_idx
+    ON outbound_requests (program_id);
+CREATE INDEX IF NOT EXISTS tickets_mail_lower_idx ON tickets (LOWER(mail));
+COMMIT;

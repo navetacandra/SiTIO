@@ -16,6 +16,7 @@ if ($row === false) {
     abort_http(404);
 }
 
+<<<<<<< HEAD
 if (!is_admin()) {
     $currentUser = require_auth();
     if ((string) $row["user_id"] !== (string) $currentUser["user_id"]) {
@@ -163,6 +164,15 @@ $buildOutboundStepper = static function (array $outbound): array {
 };
 
 page_start("Details Outbound");
+=======
+$user = require_auth();
+
+if (!is_admin() && $row["user_id"] !== $user["user_id"]) {
+    abort_http(403);
+}
+
+page_start("Outbound Request Details");
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 ?>
 <div class="title-container">
     <h2 class="title">Details Outbound</h2>

@@ -89,6 +89,7 @@ page_start("Users");
                     <td><?= e($row["phone"]) ?></td>
                     <td><?= e(ucfirst($row["role"])) ?></td>
                     <td><?= $row["is_active"]
+<<<<<<< HEAD
                         ? '<span class="badge approved">Active</span>'
                         : '<span class="badge rejected">Inactive</span>' ?></td>
                     <td style="white-space: nowrap;">
@@ -112,6 +113,24 @@ page_start("Users");
                                 ) ?>')">Delete</button>
                             <?php endif; ?>
                         </div>
+=======
+                        ? '<div class="badge approved">Active</div>'
+                        : '<div class="badge rejected">Inactive</div>' ?></td>
+                    <td>
+                        <button type="button" class="yellow" onclick="location.href='<?= e(
+                            BASE_URL .
+                                "/users/edit?id=" .
+                                urlencode($row["user_id"]),
+                        ) ?>'">Edit</button>
+                        <form method="post" action="<?= e(
+                            BASE_URL . "/users/delete",
+                        ) ?>" style="display:inline">
+                            <input type="hidden" name="id" value="<?= e(
+                                $row["user_id"],
+                            ) ?>">
+                            <button type="submit" class="red">Delete</button>
+                        </form>
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
                     </td>
                 </tr>
             <?php endforeach; ?>

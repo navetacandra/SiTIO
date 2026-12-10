@@ -4,11 +4,17 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/Ticket.php";
 
+<<<<<<< HEAD
 $currentUser = require_auth();
 $ticket = new Ticket();
 $rows = is_admin()
     ? $ticket->all()
     : $ticket->allByMail((string) $currentUser["email"]);
+=======
+$user = require_auth();
+$ticket = new Ticket();
+$rows = is_admin() ? $ticket->all() : $ticket->allForMail($user["email"]);
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 
 $title = "Tickets";
 $active = "tickets";

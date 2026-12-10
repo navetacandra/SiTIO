@@ -4,11 +4,18 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/PDLN.php";
 
+<<<<<<< HEAD
 $currentUser = require_auth();
 $model = new PDLN();
 $rows = is_admin()
     ? $model->all()
     : $model->allByUser((string) $currentUser["user_id"]);
+=======
+$user = require_auth();
+$rows = is_admin()
+    ? (new PDLN())->all()
+    : (new PDLN())->allForUser($user["user_id"]);
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 $statusCounts = array_fill_keys(PDLN::STATUSES, 0);
 
 foreach ($rows as $row) {

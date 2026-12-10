@@ -8,6 +8,7 @@ require_once __DIR__ . "/../../models/InboundRequest.php";
 require_once __DIR__ . "/../../models/OutboundRequest.php";
 require_once __DIR__ . "/../../models/Ticket.php";
 
+<<<<<<< HEAD
 $isAdmin = is_admin();
 $pdlnRows = (new PDLN())->all();
 $counts = [
@@ -18,6 +19,31 @@ $counts = [
     "tickets" => $isAdmin ? count((new Ticket())->all()) : 0,
 ];
 $recent = $isAdmin ? array_slice($pdlnRows, 0, 5) : [];
+=======
+$user = require_auth();
+$pdlnRows = is_admin()
+    ? (new PDLN())->all()
+    : (new PDLN())->allForUser($user["user_id"]);
+$outboundRows = is_admin()
+    ? (new OutboundRequest())->all()
+    : (new OutboundRequest())->allForUser($user["user_id"]);
+$ticketRows = is_admin()
+    ? (new Ticket())->all()
+    : (new Ticket())->allForMail($user["email"]);
+
+$counts = [
+    "pdln" => count($pdlnRows),
+    "inbound" => count((new InboundRequest())->all()),
+    "outbound" => count($outboundRows),
+    "tickets" => count($ticketRows),
+];
+
+if (is_admin()) {
+    $counts["users"] = count((new User())->all());
+}
+
+$recent = array_slice($pdlnRows, 0, 5);
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 
 $year = (int) date("Y");
 $monthLabels = [
@@ -92,16 +118,19 @@ $active = "dashboard";
 require __DIR__ . "/../_layouts/header.php";
 ?>
 <div class="card-list">
-    <?php foreach (
-        [
-            "Users" => ["users", "Registered"],
-            "PDLN" => ["pdln", "Activities"],
-            "Inbound" => ["inbound", "Requested"],
-            "Outbound" => ["outbound", "Requested"],
-            "Tickets" => ["tickets", "Requested"],
-        ]
-        as $label => [$key, $footer]
-    ): ?>
+    <?php
+    $cards = [
+        "PDLN" => ["pdln", "Activities"],
+        "Inbound" => ["inbound", "Requested"],
+        "Outbound" => ["outbound", "Requested"],
+        "Tickets" => ["tickets", "Requested"],
+    ];
+
+    if (is_admin()) {
+        $cards = ["Users" => ["users", "Registered"]] + $cards;
+    }
+    ?>
+    <?php foreach ($cards as $label => [$key, $footer]): ?>
         <div class="card">
             <h3 class="card-title"><?= e($label) ?></h3>
             <p class="card-content"><?= e($counts[$key]) ?></p>

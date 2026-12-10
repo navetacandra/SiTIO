@@ -22,7 +22,7 @@ $faq = new Faq();
 try {
     $faq->create($question, $answer);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), BASE_URL . "/faqs/create");
+    fail_throwable($e, BASE_URL . "/faqs/create");
 }
 
 redirect("/faqs");

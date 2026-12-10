@@ -193,6 +193,7 @@ $selectedStudyProgram
     </div>
 
     <div class="card">
+<<<<<<< HEAD
         <div class="title-container">
             <h3 class="title">User Legal</h3>
             <p class="subtitle2">Identity and passport information used for international activity administration and official letters.</p>
@@ -209,6 +210,20 @@ $selectedStudyProgram
             <div class="form-input">
                 <label for="nim">NIM</label>
                 <div class="input-group"><input id="nim" name="nim" type="text" placeholder="Student ID number" value="<?= old(
+=======
+        <div class="title-container"><h3 class="title">Legal Data</h3></div>
+        <div class="input-cols">
+            <div class="form-input">
+                <label for="nik">NIK</label>
+                <div class="input-group"><input id="nik" name="nik" type="text" value="<?= old(
+                    "nik",
+                    $legal === false ? null : $legal["nik"],
+                ) ?>"></div>
+            </div>
+            <div class="form-input">
+                <label for="nim">NIM</label>
+                <div class="input-group"><input id="nim" name="nim" type="text" value="<?= old(
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
                     "nim",
                     $legal === false ? null : $legal["nim"],
                 ) ?>"></div>
@@ -217,14 +232,22 @@ $selectedStudyProgram
         <div class="input-cols">
             <div class="form-input">
                 <label for="nip">NIP</label>
+<<<<<<< HEAD
                 <div class="input-group"><input id="nip" name="nip" type="text" placeholder="Employee ID number" value="<?= old(
+=======
+                <div class="input-group"><input id="nip" name="nip" type="text" value="<?= old(
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
                     "nip",
                     $legal === false ? null : $legal["nip"],
                 ) ?>"></div>
             </div>
             <div class="form-input">
                 <label for="paspor_num">Passport Number</label>
+<<<<<<< HEAD
                 <div class="input-group"><input id="paspor_num" name="paspor_num" type="text" placeholder="Passport number" value="<?= old(
+=======
+                <div class="input-group"><input id="paspor_num" name="paspor_num" type="text" value="<?= old(
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
                     "paspor_num",
                     $legal === false ? null : $legal["paspor_num"],
                 ) ?>"></div>
@@ -232,20 +255,31 @@ $selectedStudyProgram
         </div>
         <div class="form-input">
             <label for="ktp">KTP</label>
+<<<<<<< HEAD
             <div class="input-group"><input id="ktp" name="ktp" type="text" placeholder="KTP reference or file path" value="<?= old(
+=======
+            <div class="input-group"><input id="ktp" name="ktp" type="text" value="<?= old(
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
                 "ktp",
                 $legal === false ? null : $legal["ktp"],
             ) ?>"></div>
         </div>
         <div class="form-input">
             <label for="paspor">Passport</label>
+<<<<<<< HEAD
             <div class="input-group"><input id="paspor" name="paspor" type="text" placeholder="Passport reference or file path" value="<?= old(
+=======
+            <div class="input-group"><input id="paspor" name="paspor" type="text" value="<?= old(
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
                 "paspor",
                 $legal === false ? null : $legal["paspor"],
             ) ?>"></div>
         </div>
     </div>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
     <div class="input-box3">
         <button type="submit" class="btn-submit">Update User</button>
         <a href="<?= e(

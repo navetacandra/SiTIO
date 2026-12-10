@@ -21,10 +21,16 @@ if ($current === false) {
     abort_http(404);
 }
 
+<<<<<<< HEAD
 if (
     !is_admin() &&
     !$model->hasAccess($id, (string) $currentUser["user_id"])
 ) {
+=======
+$user = require_auth();
+
+if (!is_admin() && !(new PDLN())->isInvolved($id, $user["user_id"])) {
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
     abort_http(403);
 }
 
@@ -55,7 +61,7 @@ if ($data["end_date"] < $data["start_date"]) {
 try {
     (new PDLN())->update($id, $data);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/pdln/details?id=" . urlencode($id));

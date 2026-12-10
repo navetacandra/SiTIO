@@ -55,6 +55,21 @@ final class Ticket
         return $stmt->fetch();
     }
 
+    /**
+     * Tiket milik satu email (untuk tampilan non-admin).
+     */
+    public function allForMail(string $mail): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT ticket_id, mail, question, answer
+            FROM tickets
+            WHERE deleted_at IS NULL AND LOWER(mail) = LOWER(?)
+            ORDER BY ticket_id",
+        );
+        $stmt->execute([$mail]);
+        return $stmt->fetchAll();
+    }
+
     public function create(
         string $mail,
         string $question,

@@ -23,10 +23,16 @@ if ($row === false) {
     abort_http(404);
 }
 
+<<<<<<< HEAD
 if (
     !is_admin() &&
     !$model->hasAccess($id, (string) $currentUser["user_id"])
 ) {
+=======
+$user = require_auth();
+
+if (!is_admin() && !(new PDLN())->isInvolved($id, $user["user_id"])) {
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
     abort_http(403);
 }
 
@@ -38,7 +44,7 @@ foreach ($documents as $doc) {
     $uploadedByType[$doc["document_type_id"]] = $doc;
 }
 $report = (new Report())->findByPdln($id);
-$isDone = $row["status"] === "done";
+$nextStatuses = PDLN::TRANSITIONS[$row["status"]] ?? [];
 
 $buildPdlnStepper = static function (array $pdln): array {
     $status = strtolower(trim((string) $pdln["status"]));
@@ -597,13 +603,14 @@ page_start("PDLN Details");
     </div>
 </div>
 
-<?php if (!$isDone && is_admin()): ?>
+<?php if ($nextStatuses !== [] && is_admin()): ?>
     <div class="card">
         <div class="title-container">
             <h3 class="title details-title"><span>Update Status</span></h3>
         </div>
         <form method="post" action="<?= e(BASE_URL . "/pdln/status") ?>">
             <input type="hidden" name="id" value="<?= e($id) ?>">
+<<<<<<< HEAD
             <div class="input-flex-cols">
                 <div class="label">New Status</div>
                 <div class="label">SP SETNEG (on approval)</div>
@@ -612,6 +619,15 @@ page_start("PDLN Details");
                     <select id="status" name="status" class="dropbtn" required>
                         <?php foreach (PDLN::EDITABLE_STATUSES as $status): ?>
                             <option value="<?= e($status) ?>"<?= $status ===
+=======
+            <div class="input-cols">
+                <div class="form-input">
+                    <label for="status">New Status</label>
+                    <div class="input-group">
+                        <select id="status" name="status" required>
+                            <?php foreach ($nextStatuses as $status): ?>
+                                <option value="<?= e($status) ?>"<?= $status ===
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 $row["status"]
     ? " selected"
     : "" ?>><?= e(ucfirst($status)) ?><?= $status === $row["status"]

@@ -110,6 +110,7 @@ page_start("Create PDLN");
     </div>
 
     <div class="card">
+<<<<<<< HEAD
         <div class="between participant-header">
             <div class="title-container" style="margin-bottom: 0;">
                 <h3 class="title">Participants</h3>
@@ -145,6 +146,34 @@ page_start("Create PDLN");
             <div id="participant_directory_list"></div>
         </div>
     </div>
+=======
+        <div class="between">
+            <div class="title-container">
+                <h3 class="title">Participants</h3>
+                <p class="subtitle">You are added automatically as a participant.</p>
+            </div>
+            <button type="button" class="btn-create" id="participant_open">Add Participant</button>
+        </div>
+        <div id="participant_list" class="card2"></div>
+    </div>
+
+    <dialog id="participant_modal" style="width: min(560px, 92vw); border: none; border-radius: 16px; padding: 24px;">
+        <div class="between">
+            <div class="title-container">
+                <h3 class="title">Add Participant</h3>
+                <p class="subtitle">Search by name or email.</p>
+            </div>
+            <button type="button" class="red" id="participant_close">CLOSE</button>
+        </div>
+        <div class="form-input">
+            <label for="participant_search">Search User</label>
+            <div class="input-group">
+                <input id="participant_search" type="text" placeholder="Filter by name, email" autocomplete="off">
+            </div>
+        </div>
+        <div id="participant_results" class="card2" style="display: none;"></div>
+    </dialog>
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 
     <div class="card">
         <div class="title-container"><h3 class="title">Documents</h3></div>
@@ -256,21 +285,47 @@ page_start("Create PDLN");
     ) ?>);
 
     const participantSearch = document.getElementById('participant_search');
+<<<<<<< HEAD
     const participantDirectoryList = document.getElementById('participant_directory_list');
     const participantChips = document.getElementById('participant_chips');
     const participantHiddenInputs = document.getElementById('participant_hidden_inputs');
     const participantCount = document.getElementById('participant_count');
 
+=======
+    const participantResults = document.getElementById('participant_results');
+    const participantList = document.getElementById('participant_list');
+    const participantModal = document.getElementById('participant_modal');
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
     const selectedParticipants = new Map();
     let visibleUsers = initialUsers.slice();
     let participantTimer;
     let searchController = null;
 
+<<<<<<< HEAD
     initialUsers.forEach((user) => {
         if (postedParticipantIds.has(String(user.user_id))) {
             selectedParticipants.set(String(user.user_id), user);
         }
     });
+=======
+    document.getElementById('participant_open').addEventListener('click', () => {
+        participantModal.showModal();
+        participantSearch.focus();
+    });
+
+    document.getElementById('participant_close').addEventListener('click', () => {
+        participantModal.close();
+    });
+
+    function renderParticipants() {
+        participantList.innerHTML = '';
+        participantList.style.display = selectedParticipants.size ? 'block' : 'none';
+        selectedParticipants.forEach((user) => {
+            const row = document.createElement('div');
+            row.className = 'between';
+            row.style.padding = '10px 12px';
+            row.style.borderBottom = '1px solid var(--light-gray)';
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 
     function formatMeta(user) {
         const parts = [String(user.role || '').toUpperCase()];
@@ -323,8 +378,15 @@ page_start("Create PDLN");
         } else {
             selectedParticipants.set(userId, user);
         }
+<<<<<<< HEAD
         updateSummaryAndHiddenInputs();
         renderDirectory();
+=======
+        participantResults.innerHTML = '';
+        participantResults.style.display = 'none';
+        participantSearch.value = '';
+        participantModal.close();
+>>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
     }
 
     function renderDirectory(emptyMessage = 'No other active SiTIO accounts found.') {
