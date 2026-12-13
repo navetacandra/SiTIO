@@ -2,8 +2,9 @@
 
 require_once __DIR__ . "/../_helpers.php";
 
-$currentUser = require_auth();
-$defaultMail = is_admin() ? "" : (string) $currentUser["email"];
+$currentUser = auth_user();
+$isReadonlyMail = $currentUser !== null && !is_admin();
+$defaultMail = $isReadonlyMail ? (string) $currentUser["email"] : "";
 
 $title = "Create Tickets";
 $active = "tickets";
@@ -29,7 +30,7 @@ require __DIR__ . "/../_layouts/header.php";
                 <input type="email" placeholder="Your email address" id="mail" name="mail" value="<?= old(
                     "mail",
                     $defaultMail,
-                ) ?>"<?= is_admin() ? "" : " readonly" ?> required>
+                ) ?>"<?= $isReadonlyMail ? " readonly" : "" ?> required>
             </div>
         </div>
         <div class="form-input">

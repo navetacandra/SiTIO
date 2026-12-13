@@ -6,13 +6,14 @@ require_once __DIR__ . "/../../models/Program.php";
 require_once __DIR__ . "/../../models/InboundRequest.php";
 
 require_post();
-$currentUser = require_auth();
+$currentUser = auth_user();
 
 $back = BASE_URL . "/inbound/create";
 $data = [
-    "email" => is_admin()
-        ? trim((string) ($_POST["email"] ?? ""))
-        : (string) $currentUser["email"],
+    "email" =>
+        $currentUser === null || is_admin()
+            ? trim((string) ($_POST["email"] ?? ""))
+            : (string) $currentUser["email"],
     "name" => trim((string) ($_POST["name"] ?? "")),
     "birth_date" => trim((string) ($_POST["birth_date"] ?? "")),
     "birth_location" => trim((string) ($_POST["birth_location"] ?? "")),
@@ -74,7 +75,10 @@ try {
         $savedFiles[] = $files[$field];
     }
 
-    (new InboundRequest())->create($data + $files);
+    $inboundId = (new InboundRequest())->create($data + $files);
+    if ($currentUser === null) {
+        guest_remember_id("guest_inbound_ids", $inboundId);
+    }
 } catch (Throwable $e) {
     foreach ($savedFiles as $path) {
         @unlink(storage_path($path));

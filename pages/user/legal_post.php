@@ -38,7 +38,7 @@ try {
         $nullable("paspor"),
     );
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/users/details?id=" . urlencode($userId));

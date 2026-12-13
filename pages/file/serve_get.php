@@ -3,7 +3,7 @@
 require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 
-$user = require_auth();
+$user = auth_user();
 $path = trim((string) ($_GET["path"] ?? ""));
 
 if ($path === "" || !str_starts_with($path, "uploads/")) {
@@ -16,19 +16,39 @@ try {
     abort_http(404);
 }
 
-$real = realpath($absolute);
-$root = realpath(UPLOAD_ROOT);
+$real = false;
+$candidates = [
+    [UPLOAD_ROOT, $absolute],
+    [
+        __DIR__ . "/../../uploads",
+        __DIR__ . "/../../" . ltrim(str_replace("\\", "/", $path), "/"),
+    ],
+];
 
-if (
-    $real === false ||
-    $root === false ||
-    !str_starts_with($real, $root . DIRECTORY_SEPARATOR) ||
-    !is_file($real)
-) {
+foreach ($candidates as [$baseDir, $targetPath]) {
+    $resolvedBase = realpath($baseDir);
+    $resolvedFile = realpath($targetPath);
+
+    if (
+        $resolvedBase !== false &&
+        $resolvedFile !== false &&
+        str_starts_with($resolvedFile, $resolvedBase . DIRECTORY_SEPARATOR) &&
+        is_file($resolvedFile)
+    ) {
+        $real = $resolvedFile;
+        break;
+    }
+}
+
+if ($real === false) {
     abort_http(404);
 }
 
-if (!can_access_file($path, $user)) {
+if ($user === null) {
+    if (!guest_can_access_file($path)) {
+        redirect("/login?auth=required");
+    }
+} elseif (!can_access_file($path, $user)) {
     abort_http(403);
 }
 

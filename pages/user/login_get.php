@@ -33,6 +33,10 @@ if (auth_user() !== null) {
                     <p style="margin-bottom: 1.25rem; padding: 0.75rem 1rem; border-radius: 0.5rem; background: color-mix(in srgb, var(--light-green) 12%, transparent); border: 1px solid var(--light-green); color: var(--green); font-size: 0.82rem; font-weight: 500;">
                         Registration successful. Please wait for administrator activation before signing in.
                     </p>
+                <?php elseif (($_GET["auth"] ?? "") === "required"): ?>
+                    <p style="margin-bottom: 1.25rem; padding: 0.75rem 1rem; border-radius: 0.5rem; background: color-mix(in srgb, var(--orange) 12%, transparent); border: 1px solid var(--orange); color: var(--green); font-size: 0.82rem; font-weight: 500;">
+                        Please sign in first to access that menu. Guests can access Inbound and Tickets without an account.
+                    </p>
                 <?php endif; ?>
                 <form id="loginForm" method="post" action="<?= e(
                     BASE_URL . "/login",

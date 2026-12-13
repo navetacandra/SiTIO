@@ -5,7 +5,7 @@ require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/Program.php";
 require_once __DIR__ . "/../../models/InboundRequest.php";
 
-$currentUser = require_auth();
+$currentUser = auth_user();
 $programs = (new Program())->all("inbound");
 $selectedProgram = (string) ($_POST["program_id"] ?? "");
 $selectedLetterType = (string) ($_POST["letter_type"] ?? "warranty");
@@ -13,8 +13,9 @@ if (!in_array($selectedLetterType, InboundRequest::LETTER_TYPES, true)) {
     $selectedLetterType = "warranty";
 }
 $selectedGender = (string) ($_POST["gender"] ?? "");
-$defaultName = is_admin() ? "" : (string) $currentUser["full_name"];
-$defaultEmail = is_admin() ? "" : (string) $currentUser["email"];
+$isReadonlyEmail = $currentUser !== null && !is_admin();
+$defaultName = $isReadonlyEmail ? (string) $currentUser["full_name"] : "";
+$defaultEmail = $isReadonlyEmail ? (string) $currentUser["email"] : "";
 
 $previewProgramsById = [];
 foreach ($programs as $pRow) {
@@ -54,7 +55,7 @@ page_start("Create Inbound Request");
                 <div class="input-group"><input type="email" id="email" name="email" placeholder="Email of the applicant" value="<?= old(
                     "email",
                     $defaultEmail,
-                ) ?>"<?= is_admin() ? "" : " readonly" ?> required></div>
+                ) ?>"<?= $isReadonlyEmail ? " readonly" : "" ?> required></div>
             </div>
         </div>
         <div class="input-cols">
