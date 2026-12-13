@@ -135,7 +135,7 @@ try {
 
     $userLegal->update($userId, $nik, $nim, $nip, null, null, null);
 } catch (Throwable $e) {
-    fail_page($e->getMessage(), $back);
+    fail_throwable($e, $back);
 }
 
 redirect("/login?registered=1");

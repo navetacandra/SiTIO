@@ -6,15 +6,16 @@ require_once __DIR__ . "/../../inbound_pdf_generator.php";
 require_once __DIR__ . "/../../models/InboundRequest.php";
 require_once __DIR__ . "/../../models/Program.php";
 
-$currentUser = require_auth();
+$currentUser = auth_user();
 $method = $_SERVER["REQUEST_METHOD"] ?? "GET";
 
 if ($method === "POST") {
     $back = BASE_URL . "/inbound/create";
     $data = [
-        "email" => is_admin()
-            ? trim((string) ($_POST["email"] ?? ""))
-            : (string) $currentUser["email"],
+        "email" =>
+            $currentUser === null || is_admin()
+                ? trim((string) ($_POST["email"] ?? ""))
+                : (string) $currentUser["email"],
         "name" => trim((string) ($_POST["name"] ?? "")),
         "birth_date" => trim((string) ($_POST["birth_date"] ?? "")),
         "birth_location" => trim((string) ($_POST["birth_location"] ?? "")),
@@ -62,7 +63,17 @@ if ($method === "POST") {
         abort_http(404);
     }
 
-    if (
+    if ($currentUser === null) {
+        start_session();
+        $guestEmail = trim((string) ($_SESSION["guest_lookup_email"] ?? ""));
+        $guestAllowed =
+            guest_has_id("guest_inbound_ids", $id) ||
+            ($guestEmail !== "" &&
+                strcasecmp((string) $row["email"], $guestEmail) === 0);
+        if (!$guestAllowed) {
+            redirect("/login?auth=required");
+        }
+    } elseif (
         !is_admin() &&
         strtolower((string) $row["email"]) !==
             strtolower((string) $currentUser["email"])

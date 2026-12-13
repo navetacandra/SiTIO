@@ -214,11 +214,10 @@ $routes = [
     "/outbound/status" => [
         "POST" => BASE_URL . "/pages/outbound/status_post.php",
     ],
-<<<<<<< HEAD
     "/outbound/generate-doc" => [
         "GET" => BASE_URL . "/pages/outbound/generate_doc_post.php",
         "POST" => BASE_URL . "/pages/outbound/generate_doc_post.php",
-=======
+    ],
     "/paspor-dinas" => [
         "GET" => BASE_URL . "/pages/paspor_dinas/dashboard_get.php",
     ],
@@ -231,7 +230,6 @@ $routes = [
     ],
     "/paspor-dinas/status" => [
         "POST" => BASE_URL . "/pages/paspor_dinas/status_post.php",
->>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
     ],
     "/document-types" => [
         "GET" => BASE_URL . "/pages/documenttype/dashboard_get.php",
@@ -302,6 +300,15 @@ $publicRoutes = [
     "/register/dosen",
     "/register/struktural",
     "/pdln/invite",
+    "/dashboard",
+    "/inbound",
+    "/inbound/create",
+    "/inbound/details",
+    "/inbound/generate-doc",
+    "/tickets",
+    "/tickets/create",
+    "/tickets/details",
+    "/files",
 ];
 
 if (!in_array($route, $publicRoutes, true)) {
@@ -340,4 +347,8 @@ if (!in_array($route, $publicRoutes, true)) {
     }
 }
 
-require __DIR__ . "/" . ltrim($matchedRoute[$method], BASE_URL);
+$target = $matchedRoute[$method];
+if (str_starts_with($target, BASE_URL)) {
+    $target = substr($target, strlen(BASE_URL));
+}
+require __DIR__ . "/" . ltrim($target, "/");

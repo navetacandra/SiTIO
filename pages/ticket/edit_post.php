@@ -20,7 +20,7 @@ $ticket = new Ticket();
 try {
     $ticket->update($id, $answer === "" ? null : $answer);
 } catch (Throwable $e) {
-    fail_throwable($e, $detailUrl);
+    fail_throwable($e, BASE_URL . $detailUrl);
 }
 
 redirect($detailUrl);

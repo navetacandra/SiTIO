@@ -1,3 +1,6 @@
+<?php
+$isGuestSidebar = auth_user() === null;
+?>
 <aside>
     <input type="checkbox" id="aside-toggler" style="display: none;">
     <label for="aside-toggler"><span class="close">&times;</span></label>
@@ -10,15 +13,26 @@
     </a>
     <div class="menu">
         <span class="menu-title">Menu</span>
-        <a href="<?= e(BASE_URL . "/dashboard") ?>" class="<?= $link(
+        <?php if ($isGuestSidebar): ?>
+            <a href="<?= e(BASE_URL . "/login") ?>" class="<?= $link("login") ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                    <polyline points="10 17 15 12 10 7"></polyline>
+                    <line x1="15" x2="3" y1="12" y2="12"></line>
+                </svg>
+                <span>Login</span>
+            </a>
+        <?php else: ?>
+            <a href="<?= e(BASE_URL . "/dashboard") ?>" class="<?= $link(
     "dashboard",
 ) ?>">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
-                <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            </svg>
-            <span>Dashboard</span>
-        </a>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+                    <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+        <?php endif; ?>
         <a href="<?= e(BASE_URL . "/pdln") ?>" class="<?= $link("pdln") ?>">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="6" cy="19" r="3"></circle>

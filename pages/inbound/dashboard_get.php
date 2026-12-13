@@ -4,11 +4,40 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/InboundRequest.php";
 
-$currentUser = require_auth();
+$currentUser = auth_user();
 $model = new InboundRequest();
-$rows = is_admin()
-    ? $model->all()
-    : $model->allByEmail((string) $currentUser["email"]);
+$guestEmail = "";
+
+if ($currentUser !== null) {
+    $rows = is_admin()
+        ? $model->all()
+        : $model->allByEmail((string) $currentUser["email"]);
+} else {
+    start_session();
+    if (isset($_GET["email"])) {
+        $guestEmail = trim((string) $_GET["email"]);
+        $_SESSION["guest_lookup_email"] = $guestEmail;
+    } else {
+        $guestEmail = trim((string) ($_SESSION["guest_lookup_email"] ?? ""));
+    }
+
+    $rowsById = [];
+    foreach (guest_ids("guest_inbound_ids") as $gid) {
+        $found = $model->find($gid);
+        if ($found !== false) {
+            $rowsById[$gid] = $found;
+        }
+    }
+    if (
+        $guestEmail !== "" &&
+        filter_var($guestEmail, FILTER_VALIDATE_EMAIL) !== false
+    ) {
+        foreach ($model->allByEmail($guestEmail) as $found) {
+            $rowsById[(string) $found["inbound_request_id"]] = $found;
+        }
+    }
+    $rows = array_values($rowsById);
+}
 
 page_start("Inbound Requests");
 ?>
@@ -21,6 +50,22 @@ page_start("Inbound Requests");
         BASE_URL . "/inbound/create",
     ) ?>'">Create Inbound</button>
 </div>
+
+<?php if ($currentUser === null): ?>
+    <form method="get" action="<?= e(BASE_URL . "/inbound") ?>" class="card" style="margin-bottom: 1.5rem; padding: 1.25rem 1.5rem;">
+        <div class="between" style="gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+            <div class="form-input" style="flex: 1; min-width: 240px; margin-bottom: 0;">
+                <label for="guest_email">Track Your Inbound Submission by Email</label>
+                <div class="input-group">
+                    <input type="email" id="guest_email" name="email" placeholder="Enter the email used when creating your inbound request" value="<?= e(
+                        $guestEmail,
+                    ) ?>">
+                </div>
+            </div>
+            <button type="submit" class="btn-submit2" style="height: 44px;">Check Status</button>
+        </div>
+    </form>
+<?php endif; ?>
 
 <div class="table-container">
     <table>

@@ -6,11 +6,12 @@ require_once __DIR__ . "/../../models/Ticket.php";
 require_once __DIR__ . "/../../models/TicketMedia.php";
 
 require_post();
-$currentUser = require_auth();
+$currentUser = auth_user();
 
-$mail = is_admin()
-    ? trim((string) ($_POST["mail"] ?? ""))
-    : (string) $currentUser["email"];
+$mail =
+    $currentUser === null || is_admin()
+        ? trim((string) ($_POST["mail"] ?? ""))
+        : (string) $currentUser["email"];
 $question = trim((string) ($_POST["question"] ?? ""));
 $answer = is_admin() ? trim((string) ($_POST["answer"] ?? "")) : "";
 $attachment = $_FILES["attachment"] ?? null;
@@ -69,6 +70,10 @@ if (
         $ticket->delete($ticketId);
         fail_throwable($e, $backUrl);
     }
+}
+
+if ($currentUser === null) {
+    guest_remember_id("guest_ticket_ids", $ticketId);
 }
 
 redirect("/tickets");

@@ -4,17 +4,40 @@ require_once __DIR__ . "/../_helpers.php";
 require_once __DIR__ . "/../../database.php";
 require_once __DIR__ . "/../../models/Ticket.php";
 
-<<<<<<< HEAD
-$currentUser = require_auth();
+$currentUser = auth_user();
 $ticket = new Ticket();
-$rows = is_admin()
-    ? $ticket->all()
-    : $ticket->allByMail((string) $currentUser["email"]);
-=======
-$user = require_auth();
-$ticket = new Ticket();
-$rows = is_admin() ? $ticket->all() : $ticket->allForMail($user["email"]);
->>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
+$guestEmail = "";
+
+if ($currentUser !== null) {
+    $rows = is_admin()
+        ? $ticket->all()
+        : $ticket->allByMail((string) $currentUser["email"]);
+} else {
+    start_session();
+    if (isset($_GET["email"])) {
+        $guestEmail = trim((string) $_GET["email"]);
+        $_SESSION["guest_lookup_email"] = $guestEmail;
+    } else {
+        $guestEmail = trim((string) ($_SESSION["guest_lookup_email"] ?? ""));
+    }
+
+    $rowsById = [];
+    foreach (guest_ids("guest_ticket_ids") as $gid) {
+        $found = $ticket->find($gid);
+        if ($found !== false) {
+            $rowsById[$gid] = $found;
+        }
+    }
+    if (
+        $guestEmail !== "" &&
+        filter_var($guestEmail, FILTER_VALIDATE_EMAIL) !== false
+    ) {
+        foreach ($ticket->allByMail($guestEmail) as $found) {
+            $rowsById[(string) $found["ticket_id"]] = $found;
+        }
+    }
+    $rows = array_values($rowsById);
+}
 
 $title = "Tickets";
 $active = "tickets";
@@ -30,6 +53,22 @@ require __DIR__ . "/../_layouts/header.php";
         BASE_URL . "/tickets/create",
     ) ?>'">Create Tickets</button>
 </div>
+
+<?php if ($currentUser === null): ?>
+    <form method="get" action="<?= e(BASE_URL . "/tickets") ?>" class="card" style="margin-bottom: 1.5rem; padding: 1.25rem 1.5rem;">
+        <div class="between" style="gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+            <div class="form-input" style="flex: 1; min-width: 240px; margin-bottom: 0;">
+                <label for="guest_email">Check Your Support Tickets by Email</label>
+                <div class="input-group">
+                    <input type="email" id="guest_email" name="email" placeholder="Enter the email used when submitting your ticket" value="<?= e(
+                        $guestEmail,
+                    ) ?>">
+                </div>
+            </div>
+            <button type="submit" class="btn-submit2" style="height: 44px;">Check Tickets</button>
+        </div>
+    </form>
+<?php endif; ?>
 
 <div class="table-container" style="width: 100%">
     <table>

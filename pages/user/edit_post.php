@@ -91,7 +91,6 @@ try {
         $password === "" ? null : $password,
     );
 
-<<<<<<< HEAD
     if (
         array_key_exists("nik", $_POST) ||
         array_key_exists("nim", $_POST) ||
@@ -110,22 +109,6 @@ try {
             $nullable("paspor"),
         );
     }
-=======
-    $nullable = static function (string $key): ?string {
-        $value = trim((string) ($_POST[$key] ?? ""));
-        return $value === "" ? null : $value;
-    };
-
-    (new UserLegal())->update(
-        $id,
-        $nullable("nik"),
-        $nullable("nim"),
-        $nullable("nip"),
-        $nullable("paspor_num"),
-        $nullable("ktp"),
-        $nullable("paspor"),
-    );
->>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 } catch (Throwable $e) {
     fail_throwable($e, $back);
 }

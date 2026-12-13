@@ -47,6 +47,115 @@ function storage_path(string $path): string
 }
 
 /**
+ * Simpan ID pengajuan tamu (inbound / ticket) di session agar tamu bisa
+ * melihat daftar, detail, dan lampiran miliknya tanpa perlu akun.
+ */
+function guest_remember_id(string $bucket, string $id): void
+{
+    if ($id === "") {
+        return;
+    }
+
+    start_session();
+    $ids = $_SESSION[$bucket] ?? [];
+    if (!is_array($ids)) {
+        $ids = [];
+    }
+    if (!in_array($id, $ids, true)) {
+        $ids[] = $id;
+        $_SESSION[$bucket] = $ids;
+    }
+}
+
+/**
+ * @return list<string>
+ */
+function guest_ids(string $bucket): array
+{
+    start_session();
+    $ids = $_SESSION[$bucket] ?? [];
+    return is_array($ids)
+        ? array_values(array_filter(array_map("strval", $ids)))
+        : [];
+}
+
+function guest_has_id(string $bucket, string $id): bool
+{
+    return $id !== "" && in_array($id, guest_ids($bucket), true);
+}
+
+/**
+ * True bila tamu berhak membaca file upload milik inbound/ticket di session-nya.
+ */
+function guest_can_access_file(string $path): bool
+{
+    global $conn;
+
+    $inboundIds = guest_ids("guest_inbound_ids");
+    if ($inboundIds !== []) {
+        $placeholders = implode(",", array_fill(0, count($inboundIds), "?"));
+        $stmt = $conn->prepare(
+            "SELECT 1 FROM inbound_requests
+            WHERE deleted_at IS NULL
+                AND inbound_request_id IN ({$placeholders})
+                AND ? IN (loa_file, paspor_file, final_letter)
+            LIMIT 1",
+        );
+        $stmt->execute([...$inboundIds, $path]);
+        if ($stmt->fetchColumn() !== false) {
+            return true;
+        }
+    }
+
+    $ticketIds = guest_ids("guest_ticket_ids");
+    if ($ticketIds !== []) {
+        $placeholders = implode(",", array_fill(0, count($ticketIds), "?"));
+        $stmt = $conn->prepare(
+            "SELECT 1 FROM ticket_media tm
+            JOIN tickets t ON t.ticket_id = tm.ticket_id
+            WHERE tm.deleted_at IS NULL AND t.deleted_at IS NULL
+                AND t.ticket_id IN ({$placeholders})
+                AND tm.path = ?
+            LIMIT 1",
+        );
+        $stmt->execute([...$ticketIds, $path]);
+        if ($stmt->fetchColumn() !== false) {
+            return true;
+        }
+    }
+
+    start_session();
+    $guestEmail = trim((string) ($_SESSION["guest_lookup_email"] ?? ""));
+    if ($guestEmail !== "") {
+        $stmt = $conn->prepare(
+            "SELECT 1 FROM inbound_requests
+            WHERE deleted_at IS NULL AND LOWER(email) = LOWER(?)
+                AND ? IN (loa_file, paspor_file, final_letter)
+            LIMIT 1",
+        );
+        $stmt->execute([$guestEmail, $path]);
+        if ($stmt->fetchColumn() !== false) {
+            return true;
+        }
+
+        $stmt = $conn->prepare(
+            "SELECT 1 FROM ticket_media tm
+            JOIN tickets t ON t.ticket_id = tm.ticket_id
+            WHERE tm.deleted_at IS NULL AND t.deleted_at IS NULL
+                AND LOWER(t.mail) = LOWER(?)
+                AND tm.path = ?
+            LIMIT 1",
+        );
+        $stmt->execute([$guestEmail, $path]);
+        if ($stmt->fetchColumn() !== false) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
  * True bila user berhak membaca file upload pada path tertentu.
  */
 function can_access_file(string $path, array $user): bool
@@ -228,7 +337,7 @@ function require_auth(): array
     $user = auth_user();
 
     if ($user === null) {
-        redirect("/login");
+        redirect("/login?auth=required");
     }
 
     return $user;
@@ -386,28 +495,20 @@ function page_end(): void
 
 function status_badge(string $status): string
 {
-<<<<<<< HEAD
-    $class = in_array($status, ["approved", "done"], true)
-        ? "approved"
-        : (in_array($status, ["pending", "verification", "revision"], true)
-            ? $status
-            : "rejected");
-=======
     $class = match (true) {
         in_array($status, ["approved", "done", "waiting_pickup"], true)
             => "approved",
         in_array($status, ["pending", "waiting_submission"], true) => "pending",
         in_array($status, ["verification", "on_progress"], true)
             => "verification",
+        $status === "revision" => "revision",
         default => "rejected",
     };
->>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 
     return '<span class="badge ' .
         e($class) .
         '">' .
-<<<<<<< HEAD
-        e(ucfirst($status)) .
+        e(ucwords(str_replace("_", " ", $status))) .
         "</span>";
 }
 
@@ -428,10 +529,6 @@ function file_icon_svg(): string
         '<line x1="16" y1="13" x2="8" y2="13"></line>' .
         '<line x1="16" y1="17" x2="8" y2="17"></line>' .
         "</svg>";
-=======
-        e(ucwords(str_replace("_", " ", $status))) .
-        "</div>";
->>>>>>> 251c2ffdbb3d71c76f1dfbc3f5cdfe9f16514239
 }
 
 function date_display(?string $value): string

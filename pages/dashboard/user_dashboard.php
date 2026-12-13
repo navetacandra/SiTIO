@@ -2,9 +2,9 @@
 
 require_once __DIR__ . "/../_helpers.php";
 
-$currentUser = require_auth();
-$userId = (string) $currentUser["user_id"];
-$userEmail = (string) $currentUser["email"];
+$currentUser = auth_user();
+$userId = $currentUser !== null ? (string) $currentUser["user_id"] : "";
+$userEmail = $currentUser !== null ? (string) $currentUser["email"] : "";
 
 $formatDateId = static function (?string $value, bool $short = false): string {
     if ($value === null || $value === "") {
@@ -305,88 +305,114 @@ $buildStepper = static function (
 
 $applications = [];
 
-// 1. User's Outbound Requests
-$outboundStmt = $conn->prepare(
-    "SELECT o.outbound_request_id, o.go_as, o.status, o.final_letter,
-        u.full_name AS creator_name, p.program_name, p.dest_country, p.start_at
-    FROM outbound_requests o
-    JOIN users u ON u.user_id = o.user_id
-    JOIN programs p ON p.program_id = o.program_id
-    WHERE o.deleted_at IS NULL AND o.user_id = ?
-    ORDER BY p.start_at DESC",
-);
-$outboundStmt->execute([$userId]);
-foreach ($outboundStmt->fetchAll() as $row) {
-    $dateRaw = (string) ($row["start_at"] ?? "");
-    $dateShort = $formatDateId($dateRaw, true);
-    $applications[] = [
-        "sort_ts" => strtotime($dateRaw) ?: 0,
-        "title" => "Outbound Submission - " . (string) $row["program_name"],
-        "short_id" => "#" . substr((string) $row["outbound_request_id"], 0, 6),
-        "details_url" =>
-            BASE_URL .
-            "/outbound/details?id=" .
-            urlencode((string) $row["outbound_request_id"]),
-        "creator" => (string) $row["creator_name"],
-        "go_as" => ucfirst((string) $row["go_as"]),
-        "destination" => (string) ($row["dest_country"] ?: "-"),
-        "date_full" => $formatDateId($dateRaw, false),
-        "stepper" => $buildStepper(
-            "outbound",
-            (string) $row["status"],
-            $dateShort,
-            $row["final_letter"] !== null ? (string) $row["final_letter"] : null,
-        ),
-    ];
+if ($currentUser !== null) {
+    // 1. User's Outbound Requests
+    $outboundStmt = $conn->prepare(
+        "SELECT o.outbound_request_id, o.go_as, o.status, o.final_letter,
+            u.full_name AS creator_name, p.program_name, p.dest_country, p.start_at
+        FROM outbound_requests o
+        JOIN users u ON u.user_id = o.user_id
+        JOIN programs p ON p.program_id = o.program_id
+        WHERE o.deleted_at IS NULL AND o.user_id = ?
+        ORDER BY p.start_at DESC",
+    );
+    $outboundStmt->execute([$userId]);
+    foreach ($outboundStmt->fetchAll() as $row) {
+        $dateRaw = (string) ($row["start_at"] ?? "");
+        $dateShort = $formatDateId($dateRaw, true);
+        $applications[] = [
+            "sort_ts" => strtotime($dateRaw) ?: 0,
+            "title" => "Outbound Submission - " . (string) $row["program_name"],
+            "short_id" => "#" . substr((string) $row["outbound_request_id"], 0, 6),
+            "details_url" =>
+                BASE_URL .
+                "/outbound/details?id=" .
+                urlencode((string) $row["outbound_request_id"]),
+            "creator" => (string) $row["creator_name"],
+            "go_as" => ucfirst((string) $row["go_as"]),
+            "destination" => (string) ($row["dest_country"] ?: "-"),
+            "date_full" => $formatDateId($dateRaw, false),
+            "stepper" => $buildStepper(
+                "outbound",
+                (string) $row["status"],
+                $dateShort,
+                $row["final_letter"] !== null ? (string) $row["final_letter"] : null,
+            ),
+        ];
+    }
+
+    // 2. User's PDLN Submissions (creator or participant)
+    $pdlnStmt = $conn->prepare(
+        "SELECT DISTINCT p.pdln_id, p.activity_name, p.dest_country, p.start_date,
+            p.status, p.sp_setneg, u.full_name AS creator_name,
+            u.role AS creator_role
+        FROM pdln p
+        JOIN users u ON u.user_id = p.created_by
+        LEFT JOIN pdln_participants pp
+            ON pp.pdln_id = p.pdln_id AND pp.status = 'accepted'
+        WHERE p.deleted_at IS NULL AND (p.created_by = ? OR pp.user_id = ?)
+        ORDER BY p.start_date DESC",
+    );
+    $pdlnStmt->execute([$userId, $userId]);
+    foreach ($pdlnStmt->fetchAll() as $row) {
+        $dateRaw = (string) ($row["start_date"] ?? "");
+        $dateShort = $formatDateId($dateRaw, true);
+        $applications[] = [
+            "sort_ts" => strtotime($dateRaw) ?: 0,
+            "title" => "PDLN Submission - " . (string) $row["activity_name"],
+            "short_id" => "#" . substr((string) $row["pdln_id"], 0, 6),
+            "details_url" =>
+                BASE_URL . "/pdln/details?id=" . urlencode((string) $row["pdln_id"]),
+            "creator" => (string) $row["creator_name"],
+            "go_as" => ucfirst((string) $row["creator_role"]),
+            "destination" => (string) ($row["dest_country"] ?: "-"),
+            "date_full" => $formatDateId($dateRaw, false),
+            "stepper" => $buildStepper(
+                "pdln",
+                (string) $row["status"],
+                $dateShort,
+                $row["sp_setneg"] !== null ? (string) $row["sp_setneg"] : null,
+            ),
+        ];
+    }
+
+    // 3. User's Inbound Requests (matched by user's email)
+    $inboundStmt = $conn->prepare(
+        "SELECT i.inbound_request_id, i.name AS creator_name, i.letter_type,
+            i.dest_address, i.status, i.final_letter, p.program_name,
+            p.dest_country, p.start_at
+        FROM inbound_requests i
+        JOIN programs p ON p.program_id = i.program_id
+        WHERE i.deleted_at IS NULL AND LOWER(i.email) = LOWER(?)
+        ORDER BY p.start_at DESC",
+    );
+    $inboundStmt->execute([$userEmail]);
+    $inboundAppRows = $inboundStmt->fetchAll();
+} else {
+    $guestInboundIds = guest_ids("guest_inbound_ids");
+    if ($guestInboundIds !== []) {
+        $placeholders = implode(
+            ",",
+            array_fill(0, count($guestInboundIds), "?"),
+        );
+        $inboundStmt = $conn->prepare(
+            "SELECT i.inbound_request_id, i.name AS creator_name, i.letter_type,
+                i.dest_address, i.status, i.final_letter, p.program_name,
+                p.dest_country, p.start_at
+            FROM inbound_requests i
+            JOIN programs p ON p.program_id = i.program_id
+            WHERE i.deleted_at IS NULL
+                AND i.inbound_request_id IN ({$placeholders})
+            ORDER BY p.start_at DESC",
+        );
+        $inboundStmt->execute($guestInboundIds);
+        $inboundAppRows = $inboundStmt->fetchAll();
+    } else {
+        $inboundAppRows = [];
+    }
 }
 
-// 2. User's PDLN Submissions (creator or participant)
-$pdlnStmt = $conn->prepare(
-    "SELECT DISTINCT p.pdln_id, p.activity_name, p.dest_country, p.start_date,
-        p.status, p.sp_setneg, u.full_name AS creator_name,
-        u.role AS creator_role
-    FROM pdln p
-    JOIN users u ON u.user_id = p.created_by
-    LEFT JOIN pdln_participants pp
-        ON pp.pdln_id = p.pdln_id AND pp.status = 'accepted'
-    WHERE p.deleted_at IS NULL AND (p.created_by = ? OR pp.user_id = ?)
-    ORDER BY p.start_date DESC",
-);
-$pdlnStmt->execute([$userId, $userId]);
-foreach ($pdlnStmt->fetchAll() as $row) {
-    $dateRaw = (string) ($row["start_date"] ?? "");
-    $dateShort = $formatDateId($dateRaw, true);
-    $applications[] = [
-        "sort_ts" => strtotime($dateRaw) ?: 0,
-        "title" => "PDLN Submission - " . (string) $row["activity_name"],
-        "short_id" => "#" . substr((string) $row["pdln_id"], 0, 6),
-        "details_url" =>
-            BASE_URL . "/pdln/details?id=" . urlencode((string) $row["pdln_id"]),
-        "creator" => (string) $row["creator_name"],
-        "go_as" => ucfirst((string) $row["creator_role"]),
-        "destination" => (string) ($row["dest_country"] ?: "-"),
-        "date_full" => $formatDateId($dateRaw, false),
-        "stepper" => $buildStepper(
-            "pdln",
-            (string) $row["status"],
-            $dateShort,
-            $row["sp_setneg"] !== null ? (string) $row["sp_setneg"] : null,
-        ),
-    ];
-}
-
-// 3. User's Inbound Requests (matched by user's email)
-$inboundStmt = $conn->prepare(
-    "SELECT i.inbound_request_id, i.name AS creator_name, i.letter_type,
-        i.dest_address, i.status, i.final_letter, p.program_name,
-        p.dest_country, p.start_at
-    FROM inbound_requests i
-    JOIN programs p ON p.program_id = i.program_id
-    WHERE i.deleted_at IS NULL AND LOWER(i.email) = LOWER(?)
-    ORDER BY p.start_at DESC",
-);
-$inboundStmt->execute([$userEmail]);
-foreach ($inboundStmt->fetchAll() as $row) {
+foreach ($inboundAppRows as $row) {
     $dateRaw = (string) ($row["start_at"] ?? "");
     $dateShort = $formatDateId($dateRaw, true);
     $destination =
@@ -527,16 +553,32 @@ require __DIR__ . "/../_layouts/header.php";
         <?php if ($applicationCount === 0): ?>
             <div class="carousel-item">
                 <div class="card3 applications-empty" style="width: 100%; box-sizing: border-box;">
-                    <h3 class="title" style="color: var(--green);">Belum Ada Pengajuan</h3>
-                    <p>Anda belum memiliki pengajuan PDLN, Outbound, maupun Inbound. Mulai buat pengajuan baru melalui tombol di bawah ini.</p>
-                    <div class="applications-empty-actions">
-                        <a href="<?= e(
-                            BASE_URL . "/pdln/create",
-                        ) ?>" class="btn-outline-green">Ajukan PDLN</a>
-                        <a href="<?= e(
-                            BASE_URL . "/outbound/create",
-                        ) ?>" class="btn-outline-green">Ajukan Outbound</a>
-                    </div>
+                    <?php if ($currentUser === null): ?>
+                        <h3 class="title" style="color: var(--green);">Akses Tamu</h3>
+                        <p>Tanpa akun, Anda dapat langsung mengakses menu <strong>Inbound</strong> dan <strong>Tickets</strong>. Untuk mengakses PDLN, Outbound, atau Paspor Dinas, silakan login terlebih dahulu.</p>
+                        <div class="applications-empty-actions">
+                            <a href="<?= e(
+                                BASE_URL . "/inbound/create",
+                            ) ?>" class="btn-outline-green">Ajukan Inbound</a>
+                            <a href="<?= e(
+                                BASE_URL . "/tickets/create",
+                            ) ?>" class="btn-outline-green">Buat Ticket</a>
+                            <a href="<?= e(
+                                BASE_URL . "/login",
+                            ) ?>" class="btn-submit2" style="display: inline-flex; align-items: center; text-decoration: none;">Login</a>
+                        </div>
+                    <?php else: ?>
+                        <h3 class="title" style="color: var(--green);">Belum Ada Pengajuan</h3>
+                        <p>Anda belum memiliki pengajuan PDLN, Outbound, maupun Inbound. Mulai buat pengajuan baru melalui tombol di bawah ini.</p>
+                        <div class="applications-empty-actions">
+                            <a href="<?= e(
+                                BASE_URL . "/pdln/create",
+                            ) ?>" class="btn-outline-green">Ajukan PDLN</a>
+                            <a href="<?= e(
+                                BASE_URL . "/outbound/create",
+                            ) ?>" class="btn-outline-green">Ajukan Outbound</a>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         <?php else: ?>
