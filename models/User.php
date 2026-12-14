@@ -298,22 +298,9 @@ final class User
 
     public function isLegalComplete(string $userId): bool
     {
-        $stmt = $this->db->prepare(
-            "SELECT 1
-            FROM users u
-            JOIN user_legal ul ON ul.user_id = u.user_id
-            WHERE u.user_id = ? AND u.deleted_at IS NULL
-                AND ul.deleted_at IS NULL
-                AND ul.nik IS NOT NULL AND ul.nik <> ''
-                AND ul.nim IS NOT NULL AND ul.nim <> ''
-                AND ul.nip IS NOT NULL AND ul.nip <> ''
-                AND ul.paspor_num IS NOT NULL AND ul.paspor_num <> ''
-                AND ul.ktp IS NOT NULL AND ul.ktp <> ''
-                AND ul.paspor IS NOT NULL AND ul.paspor <> ''
-            LIMIT 1",
-        );
+        $stmt = $this->db->prepare("SELECT fn_is_user_legal_complete(?)");
         $stmt->execute([$userId]);
-        return $stmt->fetchColumn() !== false;
+        return (bool) $stmt->fetchColumn();
     }
 
     public function login(string $emailOrPhone, string $password): array|false
@@ -383,29 +370,9 @@ final class User
 
     public function delete(string $id): int
     {
-        $this->db->beginTransaction();
-
-        try {
-            $this->db
-                ->prepare(
-                    "UPDATE user_legal SET deleted_at = NOW()
-                    WHERE user_id = ? AND deleted_at IS NULL",
-                )
-                ->execute([$id]);
-
-            $stmt = $this->db->prepare(
-                "UPDATE users SET deleted_at = NOW()
-                WHERE user_id = ? AND deleted_at IS NULL",
-            );
-            $stmt->execute([$id]);
-            $affected = $stmt->rowCount();
-
-            $this->db->commit();
-            return $affected;
-        } catch (Throwable $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
+        $stmt = $this->db->prepare("CALL sp_soft_delete_user(?, NULL)");
+        $stmt->execute([$id]);
+        return (int) $stmt->fetchColumn();
     }
 
     private function createBase(
@@ -450,43 +417,31 @@ final class User
             );
         }
 
-        $this->db->beginTransaction();
+        // Trigger trg_users_init_legal otomatis membuat baris user_legal.
+        $stmt = $this->db->prepare(
+            "INSERT INTO users
+                (full_name, email, phone, password, role, address,
+                    birth_date, birth_location, position, department_id,
+                    study_program_id, admission_date)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING user_id",
+        );
+        $stmt->execute([
+            $fullName,
+            $email,
+            $phone,
+            password_hash($password, PASSWORD_BCRYPT),
+            $role,
+            $address,
+            $birthDate,
+            $birthLocation,
+            $position,
+            $departmentId,
+            $studyProgramId,
+            $admissionDate,
+        ]);
 
-        try {
-            $stmt = $this->db->prepare(
-                "INSERT INTO users
-                    (full_name, email, phone, password, role, address,
-                        birth_date, birth_location, position, department_id,
-                        study_program_id, admission_date)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                RETURNING user_id",
-            );
-            $stmt->execute([
-                $fullName,
-                $email,
-                $phone,
-                password_hash($password, PASSWORD_BCRYPT),
-                $role,
-                $address,
-                $birthDate,
-                $birthLocation,
-                $position,
-                $departmentId,
-                $studyProgramId,
-                $admissionDate,
-            ]);
-
-            $userId = (string) $stmt->fetchColumn();
-            $this->db
-                ->prepare("INSERT INTO user_legal (user_id) VALUES (?)")
-                ->execute([$userId]);
-
-            $this->db->commit();
-            return $userId;
-        } catch (Throwable $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
+        return (string) $stmt->fetchColumn();
     }
 
     private function normalizeEmail(string $email): string

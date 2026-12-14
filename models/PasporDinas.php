@@ -204,12 +204,12 @@ final class PasporDinas
             );
         }
 
+        // Validasi & update via stored procedure; trigger trg_paspor_dinas_updated_at
+        // otomatis memperbarui kolom updated_at.
         $stmt = $this->db->prepare(
-            "UPDATE paspor_dinas
-            SET status = ?, updated_at = NOW()
-            WHERE paspor_dinas_id = ? AND status = ?",
+            "CALL sp_update_paspor_dinas_status(?, ?, NULL)",
         );
-        $stmt->execute([$status, $id, $current]);
-        return $stmt->rowCount();
+        $stmt->execute([$id, $status]);
+        return (int) $stmt->fetchColumn();
     }
 }

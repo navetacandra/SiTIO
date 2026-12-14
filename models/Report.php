@@ -35,7 +35,8 @@ final class Report
     }
 
     /**
-     * Simpan report lalu tandai PDLN selesai (done). Satu transaksi.
+     * Simpan report; trigger trg_reports_mark_pdln_done otomatis memvalidasi
+     * dan mengubah status PDLN dari 'approved' menjadi 'done'.
      */
     public function create(
         string $pdlnId,
@@ -44,42 +45,19 @@ final class Report
         string $costUsage,
         string $filePath,
     ): string {
-        $this->db->beginTransaction();
-
-        try {
-            $stmt = $this->db->prepare(
-                "INSERT INTO reports
-                    (follow_up, recommendation, cost_usage, file_path, pdln_id)
-                VALUES (?, ?, ?, ?, ?)
-                RETURNING report_id",
-            );
-            $stmt->execute([
-                $followUp,
-                $recommendation,
-                $costUsage,
-                $filePath,
-                $pdlnId,
-            ]);
-            $reportId = (string) $stmt->fetchColumn();
-
-            $update = $this->db->prepare(
-                "UPDATE pdln SET status = 'done'
-                WHERE pdln_id = ? AND status = 'approved'
-                    AND deleted_at IS NULL",
-            );
-            $update->execute([$pdlnId]);
-
-            if ($update->rowCount() !== 1) {
-                throw new RuntimeException(
-                    "Report can only be added to an approved PDLN.",
-                );
-            }
-
-            $this->db->commit();
-            return $reportId;
-        } catch (Throwable $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
+        $stmt = $this->db->prepare(
+            "INSERT INTO reports
+                (follow_up, recommendation, cost_usage, file_path, pdln_id)
+            VALUES (?, ?, ?, ?, ?)
+            RETURNING report_id",
+        );
+        $stmt->execute([
+            $followUp,
+            $recommendation,
+            $costUsage,
+            $filePath,
+            $pdlnId,
+        ]);
+        return (string) $stmt->fetchColumn();
     }
 }

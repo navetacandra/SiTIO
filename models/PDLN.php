@@ -90,18 +90,9 @@ final class PDLN
 
     public function hasAccess(string $pdlnId, string $userId): bool
     {
-        $stmt = $this->db->prepare(
-            "SELECT 1
-            FROM pdln p
-            LEFT JOIN pdln_participants pp
-                ON pp.pdln_id = p.pdln_id AND pp.status = 'accepted'
-            WHERE p.pdln_id = ?
-                AND p.deleted_at IS NULL
-                AND (p.created_by = ? OR pp.user_id = ?)
-            LIMIT 1",
-        );
-        $stmt->execute([$pdlnId, $userId, $userId]);
-        return $stmt->fetchColumn() !== false;
+        $stmt = $this->db->prepare("SELECT fn_pdln_has_access(?, ?)");
+        $stmt->execute([$pdlnId, $userId]);
+        return (bool) $stmt->fetchColumn();
     }
 
     public function find(string $id): array|false

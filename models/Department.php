@@ -64,28 +64,8 @@ final class Department
 
     public function delete(string $id): int
     {
-        $this->db->beginTransaction();
-
-        try {
-            $this->db
-                ->prepare(
-                    "UPDATE study_programs SET deleted_at = NOW()
-                    WHERE department_id = ? AND deleted_at IS NULL",
-                )
-                ->execute([$id]);
-
-            $stmt = $this->db->prepare(
-                "UPDATE departments SET deleted_at = NOW()
-                WHERE department_id = ? AND deleted_at IS NULL",
-            );
-            $stmt->execute([$id]);
-            $affected = $stmt->rowCount();
-
-            $this->db->commit();
-            return $affected;
-        } catch (Throwable $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
+        $stmt = $this->db->prepare("CALL sp_soft_delete_department(?, NULL)");
+        $stmt->execute([$id]);
+        return (int) $stmt->fetchColumn();
     }
 }
