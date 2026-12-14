@@ -536,40 +536,183 @@ Database dijalankan di **PostgreSQL** (`tes_sitio`, didefinisikan dalam `schema.
   - Akun Admin default: `admin@io.pnj.ac.id` / `abcd1234` (bcrypt cost 12, `is_active = TRUE`) + entri `user_legal` dummy (`nik` nol 16 digit, `paspor_num = ADMIN000`).
   - Jurusan default `TIK` beserta 3 Program Studi: `TI`, `TMD`, `TMJ`.
   - 9 entri `faqs` berbahasa Indonesia mencakup pengenalan SiTIO, registrasi, aktivasi, PDLN, Inbound, Outbound, data legal, laporan PDLN, dan layanan tiket.
-- **Cleanup (`cleanup.sql` L1-L44):** Menghapus seluruh 16 tabel berurutan sesuai ketergantungan FK (termasuk `paspor_dinas`), lalu membersihkan 6 stored procedure, 7 trigger function, dan 4 function PL/pgSQL.
+- **Cleanup (`cleanup.sql` L1-L64):** Menghapus seluruh 6 stored procedure, 12 function/trigger function, dan 16 tabel berurutan sesuai ketergantungan FK (termasuk `paspor_dinas`).
 
 ### 2.5 Function, Stored Procedure, & Trigger Database (PL/pgSQL)
 
-Seluruh logika database prosedural didefinisikan pada bagian akhir [schema.sql](schema.sql#L365-L826) dan terpasang langsung di PostgreSQL `tes_sitio`:
+Seluruh logika database prosedural didefinisikan pada bagian akhir [schema.sql](schema.sql#L387-L885) dan terpasang langsung di PostgreSQL `tes_sitio`. Terdiri dari **5 Function**, **6 Stored Procedure**, dan **7 Trigger** (beserta 7 Trigger Function).
 
-#### A. PostgreSQL Functions (4 Fungsi — `schema.sql` L371–L501)
-| Nama Function | Parameter & Return | Lokasi | Kegunaan & Aturan Bisnis |
-|---|---|---|---|
-| `fn_user_legal_progress` | `(p_user_id UUID) → INTEGER` | [schema.sql](schema.sql#L371-L397) | Menghitung persentase kelengkapan 6 field data legal (`nik`, `nim`, `nip`, `paspor_num`, `ktp`, `paspor`) pada `user_legal` aktif (`0–100`). |
-| `fn_pdln_has_access` | `(p_pdln_id UUID, p_user_id UUID) → BOOLEAN` | [schema.sql](schema.sql#L400-L414) | Memeriksa apakah `p_user_id` adalah `created_by` atau peserta `accepted` pada `pdln` aktif (`deleted_at IS NULL`). |
-| `fn_dashboard_status_summary` | `(p_module VARCHAR) → TABLE(status_group, total)` | [schema.sql](schema.sql#L418-L464) | Merangkum jumlah pengajuan per kelompok (`approved`, `pending`, `rejected`) untuk modul `'pdln'`, `'inbound'`, atau `'outbound'`. |
-| `fn_eligible_pdln_for_paspor` | `(p_user_id UUID) → TABLE(pdln_id, ...)` | [schema.sql](schema.sql#L467-L499) | Mengembalikan daftar PDLN aktif tempat user berstatus participant `'accepted'` dan belum mengajukan `paspor_dinas`. |
+---
 
-#### B. PostgreSQL Stored Procedures (6 Prosedur — `schema.sql` L509–L669)
-| Nama Procedure | Parameter | Lokasi | Kegunaan & Aturan Bisnis |
-|---|---|---|---|
-| `sp_soft_delete_department` | `(p_department_id UUID)` | [schema.sql](schema.sql#L509-L523) | Cascading soft-delete atomik pada `study_programs` milik jurusan lalu `departments`. |
-| `sp_soft_delete_user` | `(p_user_id UUID)` | [schema.sql](schema.sql#L526-L540) | Cascading soft-delete atomik pada `user_legal` lalu `users`. |
-| `sp_soft_delete_ticket` | `(p_ticket_id UUID)` | [schema.sql](schema.sql#L543-L557) | Cascading soft-delete atomik pada `ticket_media` lalu `tickets`. |
-| `sp_update_pdln_status` | `(p_pdln_id UUID, p_new_status VARCHAR, p_sp_setneg TEXT DEFAULT NULL)` | [schema.sql](schema.sql#L560-L603) | Menegakkan state machine PDLN (`FOR UPDATE`), mewajibkan `p_sp_setneg` saat `'approved'`, dan menolak transisi ilegal via `RAISE EXCEPTION`. |
-| `sp_update_paspor_dinas_status` | `(p_paspor_dinas_id UUID, p_new_status VARCHAR)` | [schema.sql](schema.sql#L606-L642) | Menegakkan state machine Paspor Dinas (`waiting_submission → on_progress → waiting_pickup → done` atau `cancelled`) + memperbarui `updated_at`. |
-| `sp_submit_pdln_report` | `(p_pdln_id UUID, p_follow_up TEXT, p_recommendation TEXT, p_cost_usage NUMERIC, p_file_path TEXT)` | [schema.sql](schema.sql#L646-L667) | Validasi `cost_usage >= 0`, anti-duplikat laporan, lalu insert ke `reports` (memicu trigger `trg_reports_mark_pdln_done` untuk menutup PDLN jadi `'done'`). |
+#### A. PostgreSQL Functions (5 Fungsi — `schema.sql` L387–L545)
 
-#### C. PostgreSQL Triggers (7 Trigger — `schema.sql` L677–L826)
-| Nama Trigger | Event & Tabel | Trigger Function | Lokasi | Efek Otomatis |
-|---|---|---|---|---|
-| `trg_users_init_legal` | `AFTER INSERT ON users` | `fn_trg_users_init_legal()` | [schema.sql](schema.sql#L677-L694) | Otomatis membuat baris awal `user_legal(user_id)` (`ON CONFLICT DO NOTHING`) setiap kali akun baru masuk `users`. |
-| `trg_paspor_dinas_updated_at` | `BEFORE UPDATE ON paspor_dinas` | `fn_trg_set_updated_at()` | [schema.sql](schema.sql#L697-L711) | Otomatis menyetel `NEW.updated_at := NOW()` pada setiap pembaruan `paspor_dinas`. |
-| `trg_validate_pdln_dates` | `BEFORE INSERT OR UPDATE ON pdln` | `fn_trg_validate_pdln_dates()` | [schema.sql](schema.sql#L714-L731) | Menolak penyimpanan bila `end_date < start_date`. |
-| `trg_validate_program_dates` | `BEFORE INSERT OR UPDATE ON programs` | `fn_trg_validate_program_dates()` | [schema.sql](schema.sql#L734-L751) | Menolak penyimpanan bila `end_at < start_at`. |
-| `trg_reports_mark_pdln_done` | `AFTER INSERT ON reports` | `fn_trg_reports_mark_pdln_done()` | [schema.sql](schema.sql#L755-L778) | Otomatis mengubah `pdln.status` dari `'approved'` ke `'done'`; melempar exception jika PDLN bukan `'approved'` atau sudah terhapus. |
-| `trg_pdln_participant_responded_at` | `BEFORE UPDATE OF status ON pdln_participants` | `fn_trg_pdln_participant_responded_at()` | [schema.sql](schema.sql#L782-L798) | Otomatis mengisi `responded_at := NOW()` saat status berpindah dari `'pending'` ke `'accepted'`/`'declined'`. |
-| `trg_document_types_generate_code` | `BEFORE INSERT OR UPDATE ON document_types` | `fn_trg_document_types_generate_code()` | [schema.sql](schema.sql#L801-L824) | Otomatis membentuk slug snake_case `document_type_code` dari `document_type_name` jika kosong/NULL. |
+##### 1. `fn_is_user_legal_complete` ([schema.sql](schema.sql#L393-L412))
+- **Kegunaan:** Memeriksa secara cepat apakah seluruh 6 dokumen/identitas legal wajib milik pengguna (`nik`, `nim`, `nip`, `paspor_num`, `ktp`, `paspor`) sudah terisi lengkap (tidak `NULL` dan tidak string kosong) pada baris `users` dan `user_legal` yang masih aktif (`deleted_at IS NULL`). Dipanggil langsung oleh `User::isLegalComplete()` di [models/User.php](models/User.php).
+- **Parameter:**
+  - `p_user_id` (`UUID`, `IN`) — ID pengguna (`users.user_id`) yang ingin diperiksa.
+- **Output / Return:** `BOOLEAN` (`STABLE`)
+  - `TRUE` jika user aktif, baris `user_legal` aktif, dan seluruh 6 field terisi.
+  - `FALSE` jika user/legal tidak ditemukan, sudah soft-delete, atau ada minimal 1 field yang kosong/`NULL`.
+- **Contoh Pemanggilan:** `SELECT fn_is_user_legal_complete('<user_uuid>');`
+
+##### 2. `fn_user_legal_progress` ([schema.sql](schema.sql#L415-L441))
+- **Kegunaan:** Menghitung persentase progres kelengkapan 6 field data legal pengguna (`nik`, `nim`, `nip`, `paspor_num`, `ktp`, `paspor`) pada `user_legal` aktif (`deleted_at IS NULL`) untuk kebutuhan progress bar/profil user.
+- **Parameter:**
+  - `p_user_id` (`UUID`, `IN`) — ID pengguna (`user_legal.user_id`).
+- **Output / Return:** `INTEGER` (`STABLE`), rentang `0` sampai `100` (dibulatkan dengan `ROUND((terisi / 6.0) * 100)`):
+  - `0` jika baris `user_legal` tidak ditemukan atau belum ada field yang terisi; `17`, `33`, `50`, `67`, `83`, hingga `100` sesuai jumlah field yang terisi (setelah `BTRIM`).
+- **Contoh Pemanggilan:** `SELECT fn_user_legal_progress('<user_uuid>');`
+
+##### 3. `fn_pdln_has_access` ([schema.sql](schema.sql#L444-L458))
+- **Kegunaan:** Memeriksa hak akses seorang pengguna terhadap suatu pengajuan PDLN aktif (`pdln.deleted_at IS NULL`). Pengguna berhak mengakses apabila ia adalah pembuat (`pdln.created_by`) atau tercatat sebagai peserta yang sudah menerima undangan (`pdln_participants.status = 'accepted'`). Dipanggil langsung oleh `PDLN::hasAccess()` di [models/PDLN.php](models/PDLN.php).
+- **Parameter:**
+  - `p_pdln_id` (`UUID`, `IN`) — ID pengajuan PDLN (`pdln.pdln_id`).
+  - `p_user_id` (`UUID`, `IN`) — ID pengguna (`users.user_id`).
+- **Output / Return:** `BOOLEAN` (`STABLE`)
+  - `TRUE` jika PDLN aktif dan user merupakan creator atau participant `accepted`.
+  - `FALSE` jika PDLN tidak ditemukan/terhapus atau user bukan pihak yang berwenang.
+- **Contoh Pemanggilan:** `SELECT fn_pdln_has_access('<pdln_uuid>', '<user_uuid>');`
+
+##### 4. `fn_dashboard_status_summary` ([schema.sql](schema.sql#L462-L508))
+- **Kegunaan:** Merangkum jumlah pengajuan aktif (`deleted_at IS NULL`) berdasarkan kelompok status untuk analitik dashboard pada tiga modul utama (`pdln`, `inbound`, `outbound`):
+  - `'approved'` mencakup `approved` (dan `done` khusus modul `pdln`),
+  - `'pending'` mencakup `pending` dan `verification`,
+  - `'rejected'` mencakup `rejected`.
+- **Parameter:**
+  - `p_module` (`VARCHAR`, `IN`) — Nama modul yang valid: `'pdln'`, `'inbound'`, atau `'outbound'`.
+- **Output / Return:** `TABLE (status_group VARCHAR, total BIGINT)` (`STABLE`)
+  - `status_group` (`VARCHAR`): label kelompok status (`'approved'`, `'pending'`, atau `'rejected'`).
+  - `total` (`BIGINT`): jumlah baris aktif pada kelompok status tersebut.
+  - **Exception:** Melempar `RAISE EXCEPTION 'Invalid module "%". Expected pdln, inbound, or outbound.'` bila `p_module` tidak valid.
+- **Contoh Pemanggilan:** `SELECT * FROM fn_dashboard_status_summary('pdln');`
+
+##### 5. `fn_eligible_pdln_for_paspor` ([schema.sql](schema.sql#L511-L543))
+- **Kegunaan:** Mengembalikan daftar kegiatan PDLN aktif (`pdln.deleted_at IS NULL`) di mana pengguna terdaftar sebagai peserta berstatus `'accepted'` dan **belum pernah** mengajukan `paspor_dinas` untuk pasangan `(pdln_id, user_id)` tersebut, diurutkan dari `start_date` terbaru.
+- **Parameter:**
+  - `p_user_id` (`UUID`, `IN`) — ID pengguna (`users.user_id`).
+- **Output / Return:** `TABLE` (`STABLE`) berisi kolom:
+  - `pdln_id` (`UUID`) — ID pengajuan PDLN.
+  - `activity_name` (`VARCHAR(255)`) — Nama kegiatan PDLN.
+  - `activity_type` (`VARCHAR(128)`) — Jenis kegiatan PDLN.
+  - `dest_country` (`VARCHAR(128)`) — Negara tujuan.
+  - `start_date` (`DATE`) — Tanggal mulai kegiatan.
+  - `end_date` (`DATE`) — Tanggal selesai kegiatan.
+- **Contoh Pemanggilan:** `SELECT * FROM fn_eligible_pdln_for_paspor('<user_uuid>');`
+
+---
+
+#### B. PostgreSQL Stored Procedures (6 Prosedur — `schema.sql` L547–L729)
+
+##### 1. `sp_soft_delete_department` ([schema.sql](schema.sql#L553-L573))
+- **Kegunaan:** Melakukan cascading soft-delete secara atomik: menandai seluruh `study_programs` aktif milik jurusan dengan `deleted_at = NOW()`, lalu menandai baris `departments` itu sendiri dengan `deleted_at = NOW()`. Dipanggil oleh `Department::delete()` di [models/Department.php](models/Department.php).
+- **Parameter:**
+  - `p_department_id` (`UUID`, `IN`) — ID jurusan yang akan dihapus lunak.
+  - `p_affected` (`INT`, `OUT`) — Jumlah baris `departments` yang berhasil di-soft-delete (`0` atau `1`).
+- **Output / Efek:** Mengisi parameter `OUT p_affected` dengan `ROW_COUNT` dari `UPDATE departments` serta memperbarui `deleted_at` pada `study_programs` dan `departments`.
+- **Contoh Pemanggilan:** `CALL sp_soft_delete_department('<department_uuid>', NULL);`
+
+##### 2. `sp_soft_delete_user` ([schema.sql](schema.sql#L576-L596))
+- **Kegunaan:** Melakukan cascading soft-delete secara atomik pada data `user_legal` aktif milik pengguna lalu baris `users` itu sendiri (`deleted_at = NOW()`). Dipanggil oleh `User::delete()` di [models/User.php](models/User.php).
+- **Parameter:**
+  - `p_user_id` (`UUID`, `IN`) — ID pengguna yang akan dihapus lunak.
+  - `p_affected` (`INT`, `OUT`) — Jumlah baris `users` yang berhasil di-soft-delete (`0` atau `1`).
+- **Output / Efek:** Mengisi parameter `OUT p_affected` dengan `ROW_COUNT` dari `UPDATE users` serta memperbarui `deleted_at` pada `user_legal` dan `users`.
+- **Contoh Pemanggilan:** `CALL sp_soft_delete_user('<user_uuid>', NULL);`
+
+##### 3. `sp_soft_delete_ticket` ([schema.sql](schema.sql#L599-L613))
+- **Kegunaan:** Melakukan cascading soft-delete secara atomik pada seluruh lampiran aktif di `ticket_media` milik tiket lalu baris `tickets` itu sendiri (`deleted_at = NOW()`).
+- **Parameter:**
+  - `p_ticket_id` (`UUID`, `IN`) — ID tiket yang akan dihapus lunak.
+- **Output / Efek:** Tidak mengembalikan nilai (`void`). Memperbarui `deleted_at = NOW()` pada `ticket_media` dan `tickets` yang masih aktif.
+- **Contoh Pemanggilan:** `CALL sp_soft_delete_ticket('<ticket_uuid>');`
+
+##### 4. `sp_update_pdln_status` ([schema.sql](schema.sql#L616-L659))
+- **Kegunaan:** Memperbarui status pengajuan PDLN sambil menegakkan aturan state machine resmi dengan penguncian baris (`SELECT ... FOR UPDATE`):
+  - `pending` → `verification` / `approved` / `rejected`
+  - `verification` → `approved` / `rejected`
+  - `rejected` → `pending`
+  - Memastikan `sp_setneg` wajib diisi saat status tujuan adalah `'approved'` dan menolak perubahan manual ke `'done'`.
+- **Parameter:**
+  - `p_pdln_id` (`UUID`, `IN`) — ID pengajuan PDLN.
+  - `p_new_status` (`VARCHAR`, `IN`) — Status tujuan (`'pending'`, `'verification'`, `'approved'`, atau `'rejected'`).
+  - `p_sp_setneg` (`TEXT`, `IN`, `DEFAULT NULL`) — Nomor/dokumen SP Setneg (wajib tidak kosong saat `p_new_status = 'approved'`).
+- **Output / Efek:** Tidak mengembalikan nilai (`void`). Memperbarui `pdln.status` dan `pdln.sp_setneg` (menggunakan `COALESCE` agar nilai lama tetap terjaga bila `p_sp_setneg` kosong).
+  - **Exception:** Melempar `RAISE EXCEPTION` jika status tidak valid, `sp_setneg` kosong saat approve, PDLN tidak ditemukan, atau transisi status melanggar state machine.
+- **Contoh Pemanggilan:** `CALL sp_update_pdln_status('<pdln_uuid>', 'approved', 'SP-001/SETNEG/2026');`
+
+##### 5. `sp_update_paspor_dinas_status` ([schema.sql](schema.sql#L662-L701))
+- **Kegunaan:** Memperbarui status pengajuan Paspor Dinas sambil menegakkan aturan state machine dengan penguncian baris (`SELECT ... FOR UPDATE`):
+  - `waiting_submission` → `on_progress` / `cancelled`
+  - `on_progress` → `waiting_pickup` / `cancelled`
+  - `waiting_pickup` → `done` / `cancelled`
+  - (`done` dan `cancelled` bersifat terminal). Kolom `updated_at` otomatis diperbarui oleh trigger `trg_paspor_dinas_updated_at`. Dipanggil oleh `PasporDinas::setStatus()` di [models/PasporDinas.php](models/PasporDinas.php).
+- **Parameter:**
+  - `p_paspor_dinas_id` (`UUID`, `IN`) — ID pengajuan Paspor Dinas.
+  - `p_new_status` (`VARCHAR`, `IN`) — Status tujuan (`'waiting_submission'`, `'on_progress'`, `'waiting_pickup'`, `'done'`, atau `'cancelled'`).
+  - `p_affected` (`INT`, `OUT`) — Jumlah baris `paspor_dinas` yang berhasil diperbarui (`0` atau `1`).
+- **Output / Efek:** Mengisi parameter `OUT p_affected` dengan `ROW_COUNT` dan memperbarui `paspor_dinas.status` (serta `updated_at` via trigger).
+  - **Exception:** Melempar `RAISE EXCEPTION` jika status tidak valid, data tidak ditemukan, atau transisi status ilegal.
+- **Contoh Pemanggilan:** `CALL sp_update_paspor_dinas_status('<paspor_dinas_uuid>', 'on_progress', NULL);`
+
+##### 6. `sp_submit_pdln_report` ([schema.sql](schema.sql#L705-L726))
+- **Kegunaan:** Menyimpan laporan akhir PDLN ke tabel `reports` setelah memvalidasi biaya tidak negatif dan belum ada laporan sebelumnya untuk `pdln_id` tersebut. Operasi `INSERT` ini secara otomatis memicu trigger `trg_reports_mark_pdln_done` untuk memverifikasi status `'approved'` dan menutup PDLN menjadi `'done'`.
+- **Parameter:**
+  - `p_pdln_id` (`UUID`, `IN`) — ID pengajuan PDLN.
+  - `p_follow_up` (`TEXT`, `IN`) — Uraian tindak lanjut kegiatan.
+  - `p_recommendation` (`TEXT`, `IN`) — Rekomendasi hasil kegiatan.
+  - `p_cost_usage` (`NUMERIC(15, 2)`, `IN`) — Total realisasi penggunaan biaya (harus `>= 0`).
+  - `p_file_path` (`TEXT`, `IN`) — Path berkas PDF laporan akhir.
+- **Output / Efek:** Tidak mengembalikan nilai (`void`). Menambahkan 1 baris pada `reports` dan mengubah `pdln.status` menjadi `'done'` (via trigger).
+  - **Exception:** Melempar `RAISE EXCEPTION` jika `p_cost_usage < 0`, laporan untuk PDLN sudah ada, atau PDLN tidak berstatus `'approved'` (dari trigger).
+- **Contoh Pemanggilan:** `CALL sp_submit_pdln_report('<pdln_uuid>', 'Tindak lanjut...', 'Rekomendasi...', 1500000.00, 'uploads/reports/laporan.pdf');`
+
+---
+
+#### C. PostgreSQL Triggers (7 Trigger — `schema.sql` L731–L885)
+
+Semua trigger function di PostgreSQL tidak menerima argumen eksplisit (`()`), melainkan membaca record `NEW` / `OLD` secara otomatis pada level baris (`FOR EACH ROW`) dan mengembalikan tipe `TRIGGER` (`RETURN NEW`).
+
+##### 1. `trg_users_init_legal` → `fn_trg_users_init_legal()` ([schema.sql](schema.sql#L736-L753))
+- **Event & Tabel:** `AFTER INSERT ON users FOR EACH ROW`
+- **Kegunaan:** Menjamin relasi 1:1 `users` ↔ `user_legal` selalu konsisten dengan otomatis membuat baris awal `user_legal(user_id)` setiap kali akun baru terdaftar (menggunakan `ON CONFLICT (user_id) DO NOTHING` agar tetap idempoten). Dimanfaatkan langsung oleh `User::createBase()` di [models/User.php](models/User.php).
+- **Parameter / Input Implisit:** `NEW.user_id` (UUID user yang baru di-insert).
+- **Output / Efek:** Mengembalikan `NEW`; menyisipkan 1 baris kosong ke `user_legal` dengan `user_id = NEW.user_id`.
+
+##### 2. `trg_paspor_dinas_updated_at` → `fn_trg_set_updated_at()` ([schema.sql](schema.sql#L756-L770))
+- **Event & Tabel:** `BEFORE UPDATE ON paspor_dinas FOR EACH ROW`
+- **Kegunaan:** Menjaga akurasi stempel waktu perubahan (`updated_at`) secara otomatis setiap kali baris `paspor_dinas` diperbarui, baik lewat aplikasi PHP maupun query SQL langsung.
+- **Parameter / Input Implisit:** Record `NEW` yang sedang diperbarui.
+- **Output / Efek:** Mengubah `NEW.updated_at := NOW()` dan mengembalikan `NEW` sebelum baris disimpan.
+
+##### 3. `trg_validate_pdln_dates` → `fn_trg_validate_pdln_dates()` ([schema.sql](schema.sql#L773-L790))
+- **Event & Tabel:** `BEFORE INSERT OR UPDATE OF start_date, end_date ON pdln FOR EACH ROW`
+- **Kegunaan:** Menjaga integritas rentang tanggal kegiatan PDLN di level database agar tanggal selesai (`end_date`) tidak pernah lebih awal dari tanggal mulai (`start_date`).
+- **Parameter / Input Implisit:** `NEW.start_date`, `NEW.end_date`.
+- **Output / Efek:** Mengembalikan `NEW` jika valid; melempar `RAISE EXCEPTION 'End date (%) cannot be before start date (%).'` dan membatalkan operasi jika `NEW.end_date < NEW.start_date`.
+
+##### 4. `trg_validate_program_dates` → `fn_trg_validate_program_dates()` ([schema.sql](schema.sql#L793-L810))
+- **Event & Tabel:** `BEFORE INSERT OR UPDATE OF start_at, end_at ON programs FOR EACH ROW`
+- **Kegunaan:** Menjaga integritas jadwal program Inbound/Outbound agar waktu berakhir (`end_at`) tidak lebih awal dari waktu mulai (`start_at`).
+- **Parameter / Input Implisit:** `NEW.start_at`, `NEW.end_at`.
+- **Output / Efek:** Mengembalikan `NEW` jika valid; melempar `RAISE EXCEPTION 'Program end_at (%) cannot be before start_at (%).'` jika `NEW.end_at < NEW.start_at`.
+
+##### 5. `trg_reports_mark_pdln_done` → `fn_trg_reports_mark_pdln_done()` ([schema.sql](schema.sql#L814-L837))
+- **Event & Tabel:** `AFTER INSERT ON reports FOR EACH ROW`
+- **Kegunaan:** Menegakkan aturan bahwa laporan akhir hanya boleh ditambahkan ke PDLN aktif yang berstatus `'approved'`, sekaligus otomatis memindahkan status PDLN tersebut menjadi `'done'` dalam satu operasi atomik. Dimanfaatkan langsung oleh `Report::create()` di [models/Report.php](models/Report.php).
+- **Parameter / Input Implisit:** `NEW.pdln_id`.
+- **Output / Efek:** Memperbarui `pdln.status = 'done'` dan mengembalikan `NEW`. Jika tidak ada baris `pdln` aktif berstatus `'approved'` yang cocok (`NOT FOUND`), melempar `RAISE EXCEPTION 'Report can only be added to an approved PDLN.'` sehingga `INSERT` ke `reports` ikut di-rollback.
+
+##### 6. `trg_pdln_participant_responded_at` → `fn_trg_pdln_participant_responded_at()` ([schema.sql](schema.sql#L841-L857))
+- **Event & Tabel:** `BEFORE UPDATE OF status ON pdln_participants FOR EACH ROW`
+- **Kegunaan:** Mencatat waktu respons peserta PDLN secara otomatis saat undangan berubah dari `'pending'` menjadi `'accepted'` atau `'declined'`.
+- **Parameter / Input Implisit:** `OLD.status`, `NEW.status`, `NEW.responded_at`.
+- **Output / Efek:** Jika `OLD.status = 'pending'` dan `NEW.status IN ('accepted', 'declined')`, mengisi `NEW.responded_at := COALESCE(NEW.responded_at, NOW())` lalu mengembalikan `NEW`.
+
+##### 7. `trg_document_types_generate_code` → `fn_trg_document_types_generate_code()` ([schema.sql](schema.sql#L860-L883))
+- **Event & Tabel:** `BEFORE INSERT OR UPDATE OF document_type_name, document_type_code ON document_types FOR EACH ROW`
+- **Kegunaan:** Otomatis membentuk kode dokumen unik berformat `snake_case` (huruf kecil alfanumerik dipisah `_`) dari `document_type_name` apabila `document_type_code` dibiarkan kosong atau `NULL`.
+- **Parameter / Input Implisit:** `NEW.document_type_name`, `NEW.document_type_code`.
+- **Output / Efek:** Mengisi `NEW.document_type_code` dengan hasil normalisasi `REGEXP_REPLACE(LOWER(BTRIM(NEW.document_type_name)), '[^a-z0-9]+', '_', 'g')` (dengan trim `_` di awal/akhir) dan mengembalikan `NEW`.
 
 ---
 
@@ -586,9 +729,9 @@ c:/xampp/htdocs/SiTIO/
 ├── package.json / lockfiles      (11 L)  Tooling dev Prettier + Husky
 ├── php.ini                       (9 L)   Konfigurasi PHP runtime (Asia/Jakarta, pdo_pgsql, fileinfo, 10M/32M)
 ├── database.php                  (10 L)  Inisialisasi koneksi PDO persisten PostgreSQL
-├── schema.sql                    (826 L) DDL 16 tabel, constraint, migrasi, indeks, 4 Function, 6 Procedure, 7 Trigger
+├── schema.sql                    (885 L) DDL 16 tabel, constraint, migrasi, indeks, 5 Function, 6 Procedure, 7 Trigger
 ├── seed.sql                      (98 L)  Data awal idempoten (Admin, TIK/TI/TMD/TMJ, 9 FAQ)
-├── cleanup.sql                   (44 L)  Drop 16 tabel, 6 Procedure, dan 11 Function/Trigger Function
+├── cleanup.sql                   (64 L)  Drop 6 Procedure, 12 Function/Trigger Function, dan 16 tabel
 ├── index.php                     (354 L) Front Controller, 53 Route, Gate Auth & Admin RBAC
 ├── mail_config.php               (26 L)  Konfigurasi SMTP via env vars (fallback preview HTML)
 ├── mail.php                      (318 L) Pure-PHP SMTP client + builder email undangan PDLN
@@ -969,7 +1112,7 @@ Browser                   Apache (.htaccess)                index.php           
 | `L1-L5` | Deklarasi kredensial koneksi PostgreSQL lokal: `$user = "postgres"`, `$pass = "abcd1234"`, `$dbname = "tes_sitio"`. |
 | `L6-L10` | Membuat instance global `$conn = new PDO("pgsql:host=localhost;port=5432;dbname=$dbname", ...)` dengan mode exception (`ERRMODE_EXCEPTION`), fetch default asosiatif (`FETCH_ASSOC`), dan koneksi persisten (`ATTR_PERSISTENT => true`). |
 
-### 5.4 [schema.sql](schema.sql) (826 baris)
+### 5.4 [schema.sql](schema.sql) (885 baris)
 | Baris | Penjelasan Detail |
 |---|---|
 | `L1-L5` | Header & `ROLLBACK;` defensif untuk membersihkan transaksi menggantung bila skrip sebelumnya gagal. |
@@ -989,13 +1132,13 @@ Browser                   Apache (.htaccess)                index.php           
 | `L285-L301` | Tabel `paspor_dinas` (`UNIQUE (pdln_id, user_id)`, 5 kolom berkas nullable). |
 | `L303-L345` | Blok migrasi idempoten `ALTER TABLE paspor_dinas` + `UPDATE` pemetaan status lama ke status v2 + `DROP NOT NULL` pada 5 kolom dokumen. |
 | `L347-L363` | Transaksi pembuatan 10 indeks lookup (`LOWER(email)`, `created_by`, `status`, `user_id`, `pdln_id`, `program_id`, `LOWER(mail)`). |
-| `L365-L501` | Blok **4 Functions PL/pgSQL**: `fn_user_legal_progress` (`L371`), `fn_pdln_has_access` (`L400`), `fn_dashboard_status_summary` (`L418`), dan `fn_eligible_pdln_for_paspor` (`L467`). |
-| `L503-L669` | Blok **6 Stored Procedures PL/pgSQL**: `sp_soft_delete_department` (`L509`), `sp_soft_delete_user` (`L526`), `sp_soft_delete_ticket` (`L543`), `sp_update_pdln_status` (`L560`), `sp_update_paspor_dinas_status` (`L606`), dan `sp_submit_pdln_report` (`L646`). |
-| `L671-L826` | Blok **7 Trigger & Trigger Functions**: `trg_users_init_legal` (`L677-L694`), `trg_paspor_dinas_updated_at` (`L697-L711`), `trg_validate_pdln_dates` (`L714-L731`), `trg_validate_program_dates` (`L734-L751`), `trg_reports_mark_pdln_done` (`L755-L778`), `trg_pdln_participant_responded_at` (`L782-L798`), dan `trg_document_types_generate_code` (`L801-L824`). |
+| `L387-L545` | Blok **5 Functions SQL & PL/pgSQL**: `fn_is_user_legal_complete` (`L393`), `fn_user_legal_progress` (`L415`), `fn_pdln_has_access` (`L444`), `fn_dashboard_status_summary` (`L462`), dan `fn_eligible_pdln_for_paspor` (`L511`). |
+| `L547-L729` | Blok **6 Stored Procedures PL/pgSQL**: `sp_soft_delete_department` (`L554`), `sp_soft_delete_user` (`L577`), `sp_soft_delete_ticket` (`L599`), `sp_update_pdln_status` (`L616`), `sp_update_paspor_dinas_status` (`L663`), dan `sp_submit_pdln_report` (`L705`). |
+| `L731-L885` | Blok **7 Trigger & Trigger Functions**: `trg_users_init_legal` (`L736-L753`), `trg_paspor_dinas_updated_at` (`L756-L770`), `trg_validate_pdln_dates` (`L773-L790`), `trg_validate_program_dates` (`L793-L810`), `trg_reports_mark_pdln_done` (`L814-L837`), `trg_pdln_participant_responded_at` (`L841-L857`), dan `trg_document_types_generate_code` (`L860-L883`). |
 
-### 5.5 [seed.sql](seed.sql) (98 baris) & [cleanup.sql](cleanup.sql) (44 baris)
+### 5.5 [seed.sql](seed.sql) (98 baris) & [cleanup.sql](cleanup.sql) (64 baris)
 - **`seed.sql`:** `L5` `BEGIN;`; `L7-L23` insert idempoten admin `admin@io.pnj.ac.id` (`WHERE NOT EXISTS`); `L25-L33` insert `user_legal` admin (`ON CONFLICT DO NOTHING`); `L35-L40` insert jurusan `TIK`; `L42-L52` insert 3 prodi (`TI`, `TMD`, `TMJ`) via `CROSS JOIN VALUES`; `L54-L96` insert 9 FAQ idempoten; `L98` `COMMIT;`.
-- **`cleanup.sql`:** `L4` `ROLLBACK;`; `L6-L24` transaksi drop seluruh 16 tabel berurutan (termasuk `paspor_dinas`); `L26-L44` drop 6 stored procedure dan 11 function/trigger function.
+- **`cleanup.sql`:** `L4` `ROLLBACK;`; `L6-L64` transaksi drop 6 stored procedure, 12 function/trigger function, dan seluruh 16 tabel berurutan (termasuk `paspor_dinas`).
 
 ### 5.6 Tooling & Metadata Proyek
 - **[package.json](package.json) (11 L):** Script `format` (`prettier . --write`) & `prepare` (`husky`); devDependencies `@prettier/plugin-php`, `husky`, `prettier`.
